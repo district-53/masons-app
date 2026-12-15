@@ -26,3 +26,14 @@ instance/
 .vscode/
 .idea/
 .DS_Store
+
+# frontend
+frontend/node_modules
+frontend/.pnp
+frontend/.pnp.js
+
+# testing
+frontend/coverage
+
+# production
+frontend/build
