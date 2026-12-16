@@ -42,7 +42,15 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'core',
+    'members',
+    'media',
+    'votes',
+    'expeditions',
+    'world',
 ]
+
+AUTH_USER_MODEL = 'members.Member'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
