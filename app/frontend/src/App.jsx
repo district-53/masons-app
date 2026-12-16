@@ -1,6 +1,7 @@
 import './App.css';
 import Navbar from './components/Navbar/Navbar';
 import Home from './pages/Home/Home';
+import MapPage from './pages/Map/MapPage';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -11,6 +12,7 @@ function App() {
         <main className="App-main">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/map" element={<MapPage />} />
             <Route path="/profile" element={<div>Profile</div>} />
           </Routes>
         </main>
