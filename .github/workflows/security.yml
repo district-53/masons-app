@@ -24,9 +24,9 @@ jobs:
           persist-credentials: false
 
       - name: pip-audit report
-        if: hashFiles('backend/requirements.txt') != ''
+        if: hashFiles('app/backend/requirements.txt') != ''
         continue-on-error: true
-        run: pipx run pip-audit -r backend/requirements.txt --desc on
+        run: pipx run pip-audit -r app/backend/requirements.txt --desc on
 
       - name: Fail on HIGH or CRITICAL
         uses: aquasecurity/trivy-action@v0.36.0
@@ -50,9 +50,9 @@ jobs:
           persist-credentials: false
 
       - name: Report all findings
-        if: hashFiles('backend/**/*.py') != ''
-        run: pipx run bandit -r backend -x '*/tests/*' --exit-zero
+        if: hashFiles('app/backend/**/*.py') != ''
+        run: pipx run bandit -r app/backend -x '*/tests/*' --exit-zero
 
       - name: Fail on HIGH
-        if: hashFiles('backend/**/*.py') != ''
-        run: pipx run bandit -r backend -x '*/tests/*' -q --severity-level high --confidence-level medium
+        if: hashFiles('app/backend/**/*.py') != ''
+        run: pipx run bandit -r app/backend -x '*/tests/*' -q --severity-level high --confidence-level medium

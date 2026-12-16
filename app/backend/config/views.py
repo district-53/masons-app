@@ -1,0 +1,14 @@
+from django.db import DatabaseError, connection
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+
+@api_view(["GET"])
+def health(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except DatabaseError:
+        return Response({"status": "down", "database": "unreachable"}, status=503)
+
+    return Response({"status": "ok"})
