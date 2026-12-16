@@ -42,18 +42,22 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    'core',
+    'corsheaders',
     'members',
-    'media',
-    'votes',
     'expeditions',
-    'world',
+    'cards',
 ]
 
 AUTH_USER_MODEL = 'members.Member'
 
+# The frontend has another address, so the browser asks us for permission (CORS)
+CORS_ALLOWED_ORIGINS = env.list('FRONTEND_URLS', default=[])
+CORS_ALLOW_CREDENTIALS = True  # allow the login cookie
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
