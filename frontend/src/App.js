@@ -1,17 +1,21 @@
 import './App.css';
+import Navbar from './components/Navbar/Navbar';
 import Home from './pages/Home/Home';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-
 function App() {
   return (
-      <div className="App">
-          <BrowserRouter>
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                </Routes>
-          </BrowserRouter>
-      </div>
+    <div className="App">
+      <BrowserRouter>
+        <Navbar />
+        <main className="App-main">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/profile" element={<div>Profile</div>} />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </div>
   );
 }
 
