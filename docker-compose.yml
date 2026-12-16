@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: district53
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+  backend:
+    build: ./app/backend
+    environment:
+      DJANGO_SECRET_KEY: local-dev-only-key
+      DEBUG: "True"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      DATABASE_URL: postgres://app:district53@postgres:5432/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
