@@ -1,10 +1,12 @@
 services:
   postgres:
-    image: postgres:17
+    image: postgres:18
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: district53
       POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql
 
   backend:
     build: ./app/backend
@@ -17,3 +19,6 @@ services:
       - "8000:8000"
     depends_on:
       - postgres
+
+volumes:
+  pgdata:
