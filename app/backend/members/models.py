@@ -1,0 +1,46 @@
+import secrets
+
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+from django.db.models import Q
+
+
+class Member(AbstractUser):
+    # username, password and the admin fields come from AbstractUser
+    email = models.EmailField(unique=True)
+    gets_news = models.BooleanField(default=True)  # emails about new expeditions
+    collection_visible = models.BooleanField(default=True)  # can others see his cards
+
+    USERNAME_FIELD = "email"  # members log in with their email
+    REQUIRED_FIELDS = ["username"]
+
+    class Meta:
+        db_table = "members"
+
+    def save(self, *args, **kwargs):
+        self.email = self.email.lower()
+        super().save(*args, **kwargs)
+
+
+def new_token():
+    return secrets.token_urlsafe(32)
+
+
+class Invite(models.Model):
+    email = models.EmailField()
+    token = models.CharField(max_length=64, unique=True, default=new_token)  # the secret part of the link
+    invited_by = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="sent_invites")
+    used_by = models.OneToOneField(Member, on_delete=models.CASCADE, null=True, related_name="invite")
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "invites"
+        constraints = [
+            # only one unused invite per email
+            models.UniqueConstraint(fields=["email"], condition=Q(used_by=None), name="uq_one_open_invite"),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.email = self.email.lower()
+        super().save(*args, **kwargs)
