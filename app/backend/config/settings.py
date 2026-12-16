@@ -31,6 +31,10 @@ DEBUG = env.bool("DEBUG", default=False)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
+
+DAILY_PASSWORD_TIME_ZONE = env("DAILY_PASSWORD_TIME_ZONE", default="Europe/Kyiv")
+DAILY_PASSWORD_CHANGE_HOUR = env.int("DAILY_PASSWORD_CHANGE_HOUR", default=0)
 
 # Application definition
 
