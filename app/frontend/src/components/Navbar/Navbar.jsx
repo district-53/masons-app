@@ -11,7 +11,7 @@ function Navbar() {
       <div className="navbar__inner">
         <NavLink to="/" className="navbar__brand" aria-label="masosn-noname home">
           <span className="navbar__brand-text">
-            <span className="navbar__title">MASONS-NONAME</span>
+            <span className="navbar__title">MASONS</span>
           </span>
         </NavLink>
 
