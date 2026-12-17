@@ -1,0 +1,20 @@
+.alert {
+  white-space: pre-line;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.alert-warning {
+  border: 1px solid var(--border-wax);
+  background-color: var(--status-restricted-bg);
+  color: #e28a8a;
+}
+.alert-success {
+  border: 1px solid var(--status-verified);
+  background-color: var(--status-verified-bg);
+  color: #8ae28a;
+}
