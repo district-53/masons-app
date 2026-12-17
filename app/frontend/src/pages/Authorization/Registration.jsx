@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from "react-router-dom";
 import {Button, Card, Input } from '../../components/ui';
 import './Authorization.css';
 import NotFound from "../NotFound/NotFound.jsx";
+import { useParams } from "react-router-dom";
 
 function Registration() {
-  const [searchParams] = useSearchParams();
+  const params = useParams();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [passcode, setPasscode] = useState('');
@@ -14,7 +14,7 @@ function Registration() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
 
-  const inviteId = searchParams.get('id');
+  const inviteId = params.token;
 
   const mockInvites = [
       {

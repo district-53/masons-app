@@ -45,7 +45,7 @@ function App() {
           </Route>
           <Route path="/authorization" element={<Authorization />} />
           <Route path="/authorization/code" element={<AuthorizationCode />} />
-          <Route path="/invite/*" element={<Registration />} />
+          <Route path="/invite/:token" element={<Registration />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
