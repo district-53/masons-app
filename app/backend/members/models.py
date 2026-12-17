@@ -3,6 +3,7 @@ import secrets
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 
 class Member(AbstractUser):
@@ -25,6 +26,10 @@ class Member(AbstractUser):
 def new_token():
     return secrets.token_urlsafe(32)
 
+class InviteQuerySet(models.QuerySet):
+    def open(self):
+        return self.filter(used_by=None, expires_at__gt=timezone.now())
+
 
 class Invite(models.Model):
     email = models.EmailField()
@@ -33,6 +38,8 @@ class Invite(models.Model):
     used_by = models.OneToOneField(Member, on_delete=models.CASCADE, null=True, related_name="invite")
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
+
+    objects = InviteQuerySet.as_manager()
 
     class Meta:
         db_table = "invites"

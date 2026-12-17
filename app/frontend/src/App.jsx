@@ -1,22 +1,54 @@
 import './App.css';
+
 import Navbar from './components/Navbar/Navbar';
 import Home from './pages/Home/Home';
+import Authorization from './pages/Authorization/Authorization';
+import AuthorizationCode from './pages/Authorization/AuthorizationCode';
+import Registration from "./pages/Authorization/Registration.jsx";
 import MapPage from './pages/Map/MapPage';
 import Profile from './pages/Profile/Profile';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import NotFound from "./pages/NotFound/NotFound.jsx";
+import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
+
+import getCookie from './utils/cookie.js';
+
+import {useEffect} from "react";
+
+function MainLayout() {
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const token = getCookie('token');
+        if (!token) {
+            navigate('/authorization/code', { replace: true });
+        }
+    }, []);
+
+  return (
+    <>
+      <Navbar />
+      <main className="App-main">
+        <Outlet />
+      </main>
+    </>
+  );
+}
 
 function App() {
   return (
     <div className="App">
       <BrowserRouter>
-        <Navbar />
-        <main className="App-main">
-          <Routes>
+        <Routes>
+          <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/profile/:id?" element={<Profile />} />
-          </Routes>
-        </main>
+          </Route>
+          <Route path="/authorization" element={<Authorization />} />
+          <Route path="/authorization/code" element={<AuthorizationCode />} />
+          <Route path="/invite/:token" element={<Registration />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </BrowserRouter>
     </div>
   );
