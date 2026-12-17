@@ -6,11 +6,12 @@ import Authorization from './pages/Authorization/Authorization';
 import AuthorizationCode from './pages/Authorization/AuthorizationCode';
 import Registration from "./pages/Authorization/Registration.jsx";
 import MapPage from './pages/Map/MapPage';
+import Profile from './pages/Profile/Profile';
+import NotFound from "./pages/NotFound/NotFound.jsx";
+import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
 
 import getCookie from './utils/cookie.js';
 
-import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
-import NotFound from "./pages/NotFound/NotFound.jsx";
 import {useEffect} from "react";
 
 function MainLayout() {
@@ -41,7 +42,7 @@ function App() {
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/map" element={<MapPage />} />
-            <Route path="/profile" element={<div>Profile</div>} />
+            <Route path="/profile/:id?" element={<Profile />} />
           </Route>
           <Route path="/authorization" element={<Authorization />} />
           <Route path="/authorization/code" element={<AuthorizationCode />} />
