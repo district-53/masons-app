@@ -5,6 +5,7 @@ import Home from './pages/Home/Home';
 import Authorization from './pages/Authorization/Authorization';
 import AuthorizationCode from './pages/Authorization/AuthorizationCode';
 import Registration from "./pages/Authorization/Registration.jsx";
+import MapPage from './pages/Map/MapPage';
 
 import getCookie from './utils/cookie.js';
 
@@ -39,6 +40,7 @@ function App() {
         <Routes>
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
+            <Route path="/map" element={<MapPage />} />
             <Route path="/profile" element={<div>Profile</div>} />
           </Route>
           <Route path="/authorization" element={<Authorization />} />
