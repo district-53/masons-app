@@ -1,15 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import './Profile.css';
+import Loader from "../../components/Loader/Loader.jsx";
+import Expedition from "./Expedition.jsx";
+import Card from "./Card.jsx";
+import {Modal, Input, Button, Checkbox} from "../../components/ui/index.js";
 
 function Profile() {
     const [user, setUser] = useState(null);
+    const [currentUser, setCurrentUser] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [searchParams] = useSearchParams();
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const [firstname, setFirstname] = useState('');
+    const [lastname, setLastname] = useState('');
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+
+
+    const params = useParams();
+
+    function handleEditProfile() {
+        setIsModalOpen(true);
+    }
 
     useEffect(() => {
-        // const currentUser = getCookie('token');
-        const userId = searchParams.get('id') || '1';
+        const userId = params.id;
+        if (!userId) {
+            const currentUser = 1;
+            setCurrentUser(true);
+        }  // if no user id, then get the current user
         const timer = setTimeout(() => {
             setUser({
                 id: userId,
@@ -64,15 +85,12 @@ function Profile() {
         }, 600);
 
         return () => clearTimeout(timer);
-    }, [searchParams]);
+    }, [params]);
 
     if (loading) {
         return (
             <div className="profile-page">
-                <div className="profile-loading">
-                    <div className="profile-spinner" />
-                    <p>Loading profile...</p>
-                </div>
+                <Loader/>
             </div>
         );
     }
@@ -95,9 +113,11 @@ function Profile() {
                 </div>
 
                 <div className="profile-actions">
-                    <button type="button" className="profile-btn profile-btn--primary">
-                        Edit Profile
-                    </button>
+                    {currentUser && (
+                        <Button type="button" className="profile-btn profile-btn--primary" onClick={handleEditProfile}>
+                            Edit Profile
+                        </Button>
+                    )}
                 </div>
             </section>
 
@@ -112,21 +132,13 @@ function Profile() {
                         {user?.cards?.length ? (
                             <div className="profile-cards-grid">
                                 {user.cards.map((card, index) => (
-                                    <article key={`${card.name}-${index}`} className="collectible-card">
-                                        <div className="collectible-card-media">
-                                            <img
-                                                src={card.imageUrl}
-                                                alt={card.name}
-                                                className="collectible-card-img"
-                                                loading="lazy"
-                                            />
-                                            <span className="collectible-card-rarity">{card.rarity}</span>
-                                        </div>
-                                        <div className="collectible-card-body">
-                                            <h3 className="collectible-card-name">{card.name}</h3>
-                                            <p className="collectible-card-desc">{card.description}</p>
-                                        </div>
-                                    </article>
+                                    <Card
+                                        key={index}
+                                        name={card.name}
+                                        description={card.description}
+                                        imageUrl={card.imageUrl}
+                                        rarity={card.rarity}
+                                    />
                                 ))}
                             </div>
                         ) : (
@@ -142,17 +154,12 @@ function Profile() {
                         {user?.expeditions?.length ? (
                             <ul className="expeditions-list">
                                 {user.expeditions.map((exp) => (
-                                    <li key={exp.id} className="expedition-row">
-                                        <Link
-                                            to={`/expeditions/${exp.id}`}
-                                            className="expedition-link"
-                                        >
-                                            {exp.name}
-                                        </Link>
-                                        <span className={`expedition-status expedition-status--${exp.status}`}>
-                                            {exp.status}
-                                        </span>
-                                    </li>
+                                    <Expedition
+                                        id={exp.id}
+                                        key={exp.id}
+                                        name={exp.name}
+                                        status={exp.status}
+                                    />
                                 ))}
                             </ul>
                         ) : (
@@ -185,6 +192,74 @@ function Profile() {
                     </section>
                 </aside>
             </div>
+            <Modal
+                title="Edit Profile"
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+            >
+                <form>
+                    <div style={{ display: 'flex', gap: '16px' }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                            <Input
+                              id="firstname"
+                              label="First name"
+                              placeholder="John"
+                              mono
+                              autoComplete="firstname"
+                              value={firstname}
+                              onChange={(e) => setFirstname(e.target.value)}
+                            />
+                          </div>
+
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <Input
+                              id="lastname"
+                              label="Last name"
+                              placeholder="Doe"
+                              mono
+                              autoComplete="lastname"
+                              value={lastname}
+                              onChange={(e) => setLastname(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                    <Input
+                              id="username"
+                              label="Username"
+                              placeholder="username"
+                              mono
+                              autoComplete="username"
+                              value={username}
+                              onChange={(e) => setUsername(e.target.value)}
+                            />
+                    <Input
+                              id="password"
+                              label="Old password"
+                              placeholder="password"
+                              mono
+                              autoComplete="password"
+                              value={password}
+                              onChange={(e) => setPassword(e.target.value)}
+                            />
+                    <Input
+                              id="newPassword"
+                              label="New password"
+                              placeholder="new password"
+                              mono
+                              autoComplete="new-password"
+                              value={newPassword}
+                              onChange={(e) => setNewPassword(e.target.value)}
+                            />
+
+                    <Checkbox
+                        label={"Receive email notifications"}
+                    />
+                    <Checkbox
+                        label={"Make my cards public"}
+                    />
+                    <Button type="submit">Save Changes</Button>
+                </form>
+            </Modal>
         </div>
     );
 }

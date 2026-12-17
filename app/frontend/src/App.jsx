@@ -14,7 +14,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/map" element={<MapPage />} />
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/:id?" element={<Profile />} />
           </Routes>
         </main>
       </BrowserRouter>
