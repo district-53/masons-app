@@ -1,19 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from "react-router-dom";
 import {Button, Card, Input } from '../../components/ui';
 import './Authorization.css';
 import NotFound from "../NotFound/NotFound.jsx";
 
 function Registration() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [passcode, setPasscode] = useState('');
   const [firstname, setFirstname] = useState('');
   const [lastname, setLastname] = useState('');
+  const [email, setEmail] = useState('');
   const [error, setError] = useState('');
 
   const inviteId = searchParams.get('id');
+
+  const mockInvites = [
+      {
+          id: 'abc123',
+          email: 'user@example.com',
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // Expires in 24 hours
+      },
+      {
+            id: 'def456',
+            email: 'user2@example.com',
+            expiresAt: new Date(Date.now() - 60 * 60 * 1000), // expired invite
+      }
+  ]
 
   if (!inviteId) {
     return (<div>
@@ -22,10 +36,42 @@ function Registration() {
     )
   }
 
+  const foundInvite = mockInvites.find(invite => invite.id === inviteId);
+
+  if (!foundInvite) {
+      document.title = "Invite Not Found | Masons App";
+      return (<div className="auth-page">
+              <div className="auth-container">
+                  <Card title={`Invite has not been found`} marked>
+                      <p>Maybe you did something wrong?</p>
+                  </Card>
+              </div>
+      </div>)
+  }
+
+  if (foundInvite.expiresAt < new Date()) {
+      document.title = "Invite Expired | Masons App";
+      return (<div className="auth-page">
+              <div className="auth-container">
+                  <Card title={`Invite has expired`} marked>
+                      <p>You need a new invite to join.</p>
+                  </Card>
+              </div>
+      </div>)
+  }
+
+  document.title = "Register | Masons App";
+
+  useEffect(() => {
+    if (foundInvite?.email) {
+      setEmail(foundInvite.email);
+    }
+  }, [foundInvite?.email]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const errors = [];
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
 
     if (!username) {
         errors.push('Username is required');
@@ -52,19 +98,19 @@ function Registration() {
     }
 
     if (!firstname) {
-        errors.push('Firstname is required');
+        errors.push('First name is required');
     } else if (firstname.length <= 2) {
-        errors.push('Firstname must be at least 2 characters long');
+        errors.push('First name must be at least 2 characters long');
     } else if (firstname.length >= 50) {
-        errors.push('Firstname must be no more than 50 characters long');
+        errors.push('First name must be no more than 50 characters long');
     }
 
     if (!lastname) {
-        errors.push('Lastname is required');
+        errors.push('Last name is required');
     } else if (lastname.length <= 2) {
-        errors.push('Lastname must be at least 2 characters long');
+        errors.push('Last name must be at least 2 characters long');
     } else if (lastname.length >= 50) {
-        errors.push('Lastname must be no more than 50 characters long');
+        errors.push('Last name must be no more than 50 characters long');
     }
 
     if (!passcode) {
@@ -86,6 +132,7 @@ function Registration() {
       <div className="auth-container">
 
         <Card title="You have been invited to masons" marked>
+            <h4>Your email: {email}</h4>
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <Input
               id="username"
@@ -96,12 +143,11 @@ function Registration() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
-
             <div style={{ display: 'flex', gap: '16px' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <Input
                   id="firstname"
-                  label="firstname"
+                  label="First name"
                   placeholder="John"
                   mono
                   autoComplete="firstname"
@@ -113,7 +159,7 @@ function Registration() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <Input
                   id="lastname"
-                  label="lastname"
+                  label="Last name"
                   placeholder="Doe"
                   mono
                   autoComplete="lastname"
@@ -148,7 +194,7 @@ function Registration() {
             )}
 
             <Button type="submit" variant="primary" size="lg" className="auth-submit">
-              Authorize
+              Register
             </Button>
           </form>
         </Card>

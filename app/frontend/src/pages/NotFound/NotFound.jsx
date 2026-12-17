@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button, Card } from '../../components/ui';
 
 function NotFound() {
+    document.title = "404 — Page Not Found | Masons App";
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
       <div style={{ width: '100%', maxWidth: '420px', textAlign: 'center' }}>

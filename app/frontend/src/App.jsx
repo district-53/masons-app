@@ -3,12 +3,25 @@ import './App.css';
 import Navbar from './components/Navbar/Navbar';
 import Home from './pages/Home/Home';
 import Authorization from './pages/Authorization/Authorization';
+import AuthorizationCode from './pages/Authorization/AuthorizationCode';
 import Registration from "./pages/Authorization/Registration.jsx";
 
-import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
+import getCookie from './utils/cookie.js';
+
+import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
 import NotFound from "./pages/NotFound/NotFound.jsx";
+import {useEffect} from "react";
 
 function MainLayout() {
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const token = getCookie('token');
+        if (!token) {
+            navigate('/authorization/code', { replace: true });
+        }
+    }, []);
+
   return (
     <>
       <Navbar />
@@ -29,6 +42,7 @@ function App() {
             <Route path="/profile" element={<div>Profile</div>} />
           </Route>
           <Route path="/authorization" element={<Authorization />} />
+          <Route path="/authorization/code" element={<AuthorizationCode />} />
           <Route path="/invite/*" element={<Registration />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
