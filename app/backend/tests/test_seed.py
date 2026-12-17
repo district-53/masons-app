@@ -18,4 +18,3 @@ class SeedTest(TestCase):
         self.assertEqual(Expedition.objects.count(), 3)
         self.assertEqual(Card.objects.count(), 3)
         self.assertEqual(CollectionItem.objects.count(), 3)
-        

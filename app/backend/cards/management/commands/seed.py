@@ -151,4 +151,3 @@ class Command(BaseCommand):
             member=m3,
             defaults={"card": card3},
         )
-        
