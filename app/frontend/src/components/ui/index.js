@@ -4,3 +4,4 @@ export { default as Card } from './Card.jsx';
 export { default as Input } from './Input';
 export { default as Modal } from './Modal';
 export { default as Checkbox } from './Checkbox';
+export { default as Alert } from './Alert.jsx';

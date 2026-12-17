@@ -382,3 +382,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+.profile-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-modal-checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

@@ -4,12 +4,14 @@ import './Profile.css';
 import Loader from "../../components/Loader/Loader.jsx";
 import Expedition from "./Expedition.jsx";
 import Card from "./Card.jsx";
-import {Modal, Input, Button, Checkbox} from "../../components/ui/index.js";
+import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
 
 function Profile() {
     const [user, setUser] = useState(null);
     const [currentUser, setCurrentUser] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [success, setSuccess] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const [firstname, setFirstname] = useState('');
@@ -17,12 +19,70 @@ function Profile() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
+    const [emailNotifications, setEmailNotifications] = useState(false);
+    const [publicCards, setPublicCards] = useState(false);
 
 
     const params = useParams();
 
     function handleEditProfile() {
+        setFirstname(user?.first_name || '');
+        setLastname(user?.last_name || '');
+        setUsername(user?.username || '');
         setIsModalOpen(true);
+    }
+
+    function handleCheckboxMailNotifications(event) {
+        setEmailNotifications(!emailNotifications);
+    }
+
+    function handleCheckboxPublicCards(event) {
+        setPublicCards(!publicCards);
+    }
+
+    function handleSaveChanges(event) {
+        event.preventDefault();
+        setSuccess(false);
+        const errors = [];
+        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
+
+        if (!username) {
+            errors.push('Username is required');
+        } else if (username.length <= 5) {
+            errors.push('Username must be at least 5 characters long');
+        } else if (username.length >= 20) {
+            errors.push('Username must be no more than 20 characters long');
+        }
+
+        if (!firstname) {
+            errors.push('First name is required');
+        } else if (firstname.length <= 2) {
+            errors.push('First name must be at least 2 characters long');
+        } else if (firstname.length >= 50) {
+            errors.push('First name must be no more than 50 characters long');
+        }
+
+        if (!lastname) {
+            errors.push('Last name is required');
+        } else if (lastname.length <= 2) {
+            errors.push('Last name must be at least 2 characters long');
+        } else if (lastname.length >= 50) {
+            errors.push('Last name must be no more than 50 characters long');
+        }
+
+
+        if (errors.length > 0) {
+            setError(errors.map(err => `• ${err}`).join('\n'));
+            return;
+        }
+        setError('');
+        setSuccess(true);
+
+        setTimeout(() => {
+            setSuccess(false);
+        }, 3000);
+
+        console.log('Saving changes:', { firstname, lastname, username, password, newPassword, emailNotifications, publicCards });
     }
 
     useEffect(() => {
@@ -96,10 +156,6 @@ function Profile() {
     }
 
     const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username;
-    const initials = [user?.first_name?.[0], user?.last_name?.[0]]
-        .filter(Boolean)
-        .join('')
-        .toUpperCase() || '?';
 
     return (
         <div className="profile-page">
@@ -197,7 +253,7 @@ function Profile() {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
             >
-                <form>
+                <form className="profile-modal-form" onSubmit={handleSaveChanges}>
                     <div style={{ display: 'flex', gap: '16px' }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                             <Input
@@ -251,12 +307,22 @@ function Profile() {
                               onChange={(e) => setNewPassword(e.target.value)}
                             />
 
-                    <Checkbox
-                        label={"Receive email notifications"}
-                    />
-                    <Checkbox
-                        label={"Make my cards public"}
-                    />
+                    <div className="profile-modal-checkboxes">
+                        <Checkbox
+                            inputId="emailNotifications"
+                            label={"Receive email notifications"}
+                            onChange={handleCheckboxMailNotifications}
+                            checked={emailNotifications}
+                        />
+                        <Checkbox
+                            inputId="publicCards"
+                            label={"Make my cards public"}
+                            onChange={handleCheckboxPublicCards}
+                            checked={publicCards}
+                        />
+                    </div>
+                    {error && (<Alert msg={error} type="warning" />)}
+                    {success && (<Alert msg={"Changes saved successfully!"} type="success" />)}
                     <Button type="submit">Save Changes</Button>
                 </form>
             </Modal>
