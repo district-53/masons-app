@@ -107,6 +107,66 @@ class Command(BaseCommand):
             },
         )
 
+        e4, _ = Expedition.objects.get_or_create(
+            title="Blood Moon Phenomenon",
+            defaults={
+                "leader": m1,
+                "description": "Unexplained light anomaly recorded at midnight",
+                "kind": Kind.PHENOMENON,
+                "status": Status.OPEN,
+                "latitude": Decimal("51.1789"),
+                "longitude": Decimal("-1.8262"),
+                "starts_at": now + timedelta(days=2),
+                "ends_at": now + timedelta(days=3),
+                "max_members": 6,
+            },
+        )
+
+        e5, _ = Expedition.objects.get_or_create(
+            title="Ancient Amulet of Egypt",
+            defaults={
+                "leader": m2,
+                "description": "Found buried near an old oasis temple",
+                "kind": Kind.ARTIFACT,
+                "status": Status.OPEN,
+                "latitude": Decimal("25.6872"),
+                "longitude": Decimal("32.6396"),
+                "starts_at": now,
+                "ends_at": now + timedelta(days=5),
+                "max_members": 5,
+            },
+        )
+
+        e6, _ = Expedition.objects.get_or_create(
+            title="Lost Crypt of Prague",
+            defaults={
+                "leader": m3,
+                "description": "Hidden underground passage beneath the old square",
+                "kind": Kind.PLACE,
+                "status": Status.OPEN,
+                "latitude": Decimal("50.0755"),
+                "longitude": Decimal("14.4378"),
+                "starts_at": now,
+                "ends_at": now + timedelta(days=3),
+                "max_members": 4,
+            },
+        )
+
+        e7, _ = Expedition.objects.get_or_create(
+            title="Unidentified Signal",
+            defaults={
+                "leader": m1,
+                "description": "Strange radio burst captured in the desert",
+                "kind": Kind.OTHER,
+                "status": Status.OPEN,
+                "latitude": Decimal("37.2431"),
+                "longitude": Decimal("-115.7930"),
+                "starts_at": now + timedelta(days=1),
+                "ends_at": now + timedelta(days=2),
+                "max_members": 3,
+            },
+        )
+
         card1, _ = Card.objects.get_or_create(
             name="Carpathian Yeti",
             defaults={
@@ -140,14 +200,16 @@ class Command(BaseCommand):
             defaults={"card": card1},
         )
 
-        CollectionItem.objects.get_or_create(
-            expedition=e2,
-            member=m2,
-            defaults={"card": card2},
-        )
+        for exp in (e2, e4, e5, e6):
+            CollectionItem.objects.get_or_create(
+                expedition=exp,
+                member=m2,
+                defaults={"card": card2},
+            )
 
-        CollectionItem.objects.get_or_create(
-            expedition=e3,
-            member=m3,
-            defaults={"card": card3},
-        )
+        for exp in (e3, e7):
+            CollectionItem.objects.get_or_create(
+                expedition=exp,
+                member=m3,
+                defaults={"card": card3},
+            )
