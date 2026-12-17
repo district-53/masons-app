@@ -1,0 +1,19 @@
+.map-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.map-page__container {
+    width: 100%;
+    height: 550px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+}
+
+.map-page__leaflet {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}

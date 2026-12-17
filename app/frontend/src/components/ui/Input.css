@@ -1,0 +1,55 @@
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ui-field__label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-graphite);
+}
+
+.ui-field__input {
+  height: 42px;
+  padding: 0 14px;
+  background-color: var(--bg-obsidian);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--text-parchment);
+  font-size: 14px;
+  outline: none;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.ui-field__input--mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.ui-field__input::placeholder {
+  color: var(--text-muted);
+}
+
+.ui-field__input:focus {
+  border-color: var(--accent-brass);
+  box-shadow: 0 0 0 1px var(--border-brass);
+}
+
+.ui-field__input--error {
+  border-color: var(--accent-wax);
+}
+
+.ui-field__hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ui-field__error {
+  font-size: 12px;
+  color: #e28a8a;
+}
