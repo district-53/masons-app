@@ -2,27 +2,16 @@ from datetime import datetime, timedelta
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from django.test import TestCase
 from django.utils import timezone
-from members.models import Invite, Member
-from members.services import next_password_change
 from rest_framework.test import APITestCase
+
+from gate.services import current_password
+from members.models import Invite, Member
 
 KYIV = ZoneInfo("Europe/Kyiv")
 
-
 def at(day, hour, minute=0):
     return datetime(2026, 12, day, hour, minute, tzinfo=KYIV)
-
-
-class NextPasswordChangeTests(TestCase):
-    def test_evening_gives_next_midnight(self):
-        with patch("django.utils.timezone.now", return_value=at(17, 23, 50)):
-            self.assertEqual(next_password_change(), at(18, 0))
-
-    def test_right_after_midnight_gives_the_next_one(self):
-        with patch("django.utils.timezone.now", return_value=at(18, 0, 1)):
-            self.assertEqual(next_password_change(), at(19, 0))
 
 
 @patch("members.services.send_invite_email")
@@ -88,33 +77,44 @@ class CheckInviteTests(APITestCase):
     def setUp(self):
         self.jon = Member.objects.create_user("jon", "jon@example.com", "password")
 
-    def invite(self, hours=24, used_by=None):
+    def invite(self, email="new@example.com", hours=24, used_by=None):
         return Invite.objects.create(
-            email="new@example.com",
+            email=email,
             invited_by=self.jon,
             expires_at=timezone.now() + timedelta(hours=hours),
             used_by=used_by,
         )
 
+    def pass_gate(self, invite):
+        self.client.post("/api/gate/", {"invite": invite.token, "password": current_password().value})
+
     def check(self, token):
         return self.client.get(f"/api/invites/{token}/")
 
     def test_open_invite_shows_its_email(self):
-        response = self.check(self.invite().token)
+        invite = self.invite()
+        self.pass_gate(invite)
+        response = self.check(invite.token)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["email"], "new@example.com")
 
+    def test_needs_the_gate(self):
+        self.assertEqual(self.check(self.invite().token).status_code, 403)
+
     def test_used_invite(self):
-        invite = self.invite(used_by=self.jon)
-        response = self.check(invite.token)
-        self.assertEqual(response.status_code, 404)
+        self.pass_gate(self.invite(email="other@example.com"))
+        used = self.invite(used_by=self.jon)
+
+        self.assertEqual(self.check(used.token).status_code, 404)
 
     def test_expired_invite(self):
-        invite = self.invite(hours=-1)
-        response = self.check(invite.token)
-        self.assertEqual(response.status_code, 404)
+        self.pass_gate(self.invite(email="other@example.com"))
+        expired = self.invite(hours=-1)
+
+        self.assertEqual(self.check(expired.token).status_code, 404)
 
     def test_unknown_token(self):
-        response = self.check("not-a-real-token")
-        self.assertEqual(response.status_code, 404)
+        self.pass_gate(self.invite())
+
+        self.assertEqual(self.check("token").status_code, 404)
