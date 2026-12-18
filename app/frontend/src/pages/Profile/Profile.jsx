@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import './Profile.css';
 import Loader from "../../components/Loader/Loader.jsx";
 import Expedition from "./Expedition.jsx";
 import Card from "./Card.jsx";
 import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
+import { getMe, getMember } from "../../service/api.js";
 
 function Profile() {
     const [user, setUser] = useState(null);
     const [currentUser, setCurrentUser] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [pageError, setPageError] = useState(null);
+    const [formError, setFormError] = useState(null);
     const [success, setSuccess] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -32,17 +34,18 @@ function Profile() {
         setIsModalOpen(true);
     }
 
-    function handleCheckboxMailNotifications(event) {
+    function handleCheckboxMailNotifications() {
         setEmailNotifications(!emailNotifications);
     }
 
-    function handleCheckboxPublicCards(event) {
+    function handleCheckboxPublicCards() {
         setPublicCards(!publicCards);
     }
 
     function handleSaveChanges(event) {
         event.preventDefault();
         setSuccess(false);
+        setFormError(null);
         const errors = [];
         const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/;
 
@@ -72,10 +75,9 @@ function Profile() {
 
 
         if (errors.length > 0) {
-            setError(errors.map(err => `• ${err}`).join('\n'));
+            setFormError(errors.map(err => `• ${err}`).join('\n'));
             return;
         }
-        setError('');
         setSuccess(true);
 
         setTimeout(() => {
@@ -87,65 +89,35 @@ function Profile() {
 
     useEffect(() => {
         const userId = params.id;
-        if (!userId) {
-            const currentUser = 1;
-            setCurrentUser(true);
-        }  // if no user id, then get the current user
-        const timer = setTimeout(() => {
-            setUser({
-                id: userId,
-                username: 'johndoe2007',
-                email: 'john.doe@example.com',
-                first_name: 'John',
-                last_name: 'Doe',
-                joinedAt: '2024-03-15',
-                lastLogin: '2024-06-01',
-                cards: [
-                    {
-                        name: 'yeti',
-                        description: 'A rare yeti card.',
-                        imageUrl: 'https://media.istockphoto.com/id/1362368205/ru/%D1%84%D0%BE%D1%82%D0%BE/%D0%B9%D0%B5%D1%82%D0%B8-%D0%B8%D0%BB%D0%B8-%D0%BE%D1%82%D0%B2%D1%80%D0%B0%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%81%D0%BD%D0%B5%D0%B3%D0%BE%D0%B2%D0%B8%D0%BA-3d-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F.jpg?s=612x612&w=0&k=20&c=IURLTTV_1ETyYMA25yLhUosWLFH9gIZw38t4A4P-DEs=',
-                        rarity: 'Legendary'
-                    },
-                    {
-                        name: 'yeti2',
-                        description: 'A rare yeti card.',
-                        imageUrl: 'https://media.istockphoto.com/id/1362368205/ru/%D1%84%D0%BE%D1%82%D0%BE/%D0%B9%D0%B5%D1%82%D0%B8-%D0%B8%D0%BB%D0%B8-%D0%BE%D1%82%D0%B2%D1%80%D0%B0%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%81%D0%BD%D0%B5%D0%B3%D0%BE%D0%B2%D0%B8%D0%BA-3d-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F.jpg?s=612x612&w=0&k=20&c=IURLTTV_1ETyYMA25yLhUosWLFH9gIZw38t4A4P-DEs=',
-                        rarity: 'Legendary'
-                    },
-                    {
-                        name: 'yeti',
-                        description: 'A rare yeti card.',
-                        imageUrl: 'https://media.istockphoto.com/id/1362368205/ru/%D1%84%D0%BE%D1%82%D0%BE/%D0%B9%D0%B5%D1%82%D0%B8-%D0%B8%D0%BB%D0%B8-%D0%BE%D1%82%D0%B2%D1%80%D0%B0%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%81%D0%BD%D0%B5%D0%B3%D0%BE%D0%B2%D0%B8%D0%BA-3d-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F.jpg?s=612x612&w=0&k=20&c=IURLTTV_1ETyYMA25yLhUosWLFH9gIZw38t4A4P-DEs=',
-                        rarity: 'Legendary'
-                    }
-                ],
-                expeditions: [
-                    {
-                        id: 1,
-                        name: 'Expedition to the Himalayas',
-                        description: 'A challenging expedition to the Himalayas.',
-                        status: 'completed',
-                    },
-                    {
-                        id: 2,
-                        name: 'Expedition to the Himalayas',
-                        description: 'A challenging expedition to the Himalayas.',
-                        status: 'completed',
-                    },
-                    {
-                        id: 3,
-                        name: 'Expedition to the Himalayas',
-                        description: 'A challenging expedition to the Himalayas.',
-                        status: 'completed',
-                    }
-                ]
-            });
-            setLoading(false);
-        }, 600);
+        let isCurrentRequest = true;
+        const request = userId ? getMember(userId) : getMe();
 
-        return () => clearTimeout(timer);
-    }, [params]);
+        setCurrentUser(!userId);
+        setLoading(true);
+        setPageError(null);
+        setUser(null);
+
+        request
+            .then((member) => {
+                if (isCurrentRequest) {
+                    setUser(member);
+                }
+            })
+            .catch(() => {
+                if (isCurrentRequest) {
+                    setPageError('Failed to load profile. Please try again later.');
+                }
+            })
+            .finally(() => {
+                if (isCurrentRequest) {
+                    setLoading(false);
+                }
+            });
+
+        return () => {
+            isCurrentRequest = false;
+        };
+    }, [params.id]);
 
     if (loading) {
         return (
@@ -153,6 +125,10 @@ function Profile() {
                 <Loader/>
             </div>
         );
+    }
+
+    if (pageError) {
+        return <Alert msg={pageError} type="warning" />;
     }
 
     const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username;
@@ -321,7 +297,7 @@ function Profile() {
                             checked={publicCards}
                         />
                     </div>
-                    {error && (<Alert msg={error} type="warning" />)}
+                    {formError && (<Alert msg={formError} type="warning" />)}
                     {success && (<Alert msg={"Changes saved successfully!"} type="success" />)}
                     <Button type="submit">Save Changes</Button>
                 </form>
