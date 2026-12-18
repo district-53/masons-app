@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -27,7 +27,7 @@ class NextPasswordChangeTests(TestCase):
         with patch("django.utils.timezone.now", return_value=at(18, 0, 1)):
             self.assertEqual(next_password_change(), at(19, 0))
 
-    
+
 class DailyPasswordTests(TestCase):
     def test_same_password_all_day(self):
         with patch("django.utils.timezone.now", return_value=at(17, 9)):
@@ -82,7 +82,7 @@ class GateTests(APITestCase):
         self.assertEqual(self.client.get(f"/api/invites/{self.invite.token}/").status_code, 403)
 
     def test_three_wrong_passwords_close_the_invite(self):
-        for i in range(3):
+        for _ in range(3):
             self.enter(password="WRONG1")
 
         self.assertEqual(self.attempts(), 3)

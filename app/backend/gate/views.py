@@ -17,7 +17,7 @@ def gate(request):
         invite = Invite.objects.open().select_for_update().filter(token=request.data.get("invite", "")).first()
         if invite is None:
             return Response({"detail": "This invite link is no longer valid."}, status=status.HTTP_404_NOT_FOUND)
-        if not services.check_password(request.data.get("password", "")):
+        if not services.check_password(str(request.data.get("password", ""))):
             count_failed_attempt(invite)
             return Response({"detail": "Wrong password."}, status=status.HTTP_400_BAD_REQUEST)
     services.give_pass(request.session)
