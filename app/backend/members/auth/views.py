@@ -5,7 +5,7 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .serializers import MemberSerializer, RegisterSerializer, LoginSerializer
+from .serializers import LoginSerializer, MemberSerializer, RegisterSerializer
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
@@ -23,7 +23,7 @@ class RegisterView(APIView):
         s = RegisterSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         user = s.save()
-        login(request, user)  # одразу залогінити після реєстрації
+        login(request, user)
         return Response(MemberSerializer(user).data, status=status.HTTP_201_CREATED)
 
 
