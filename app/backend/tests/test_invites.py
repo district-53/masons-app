@@ -8,6 +8,11 @@ from rest_framework.test import APITestCase
 from gate.services import current_password
 from members.models import Invite, Member
 
+KYIV = ZoneInfo("Europe/Kyiv")
+
+def at(day, hour, minute=0):
+    return datetime(2026, 12, day, hour, minute, tzinfo=KYIV)
+
 
 @patch("members.services.send_invite_email")
 class CreateInviteTests(APITestCase):
