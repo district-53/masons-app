@@ -4,7 +4,7 @@ To start the frontend, run the following command:
 
 `npm run start`
 
-## App strcuture
+## App structure
 
 ```text
 frontend/
@@ -26,4 +26,5 @@ frontend/
 ├── package.json
 └── README.md
 ```
+
 

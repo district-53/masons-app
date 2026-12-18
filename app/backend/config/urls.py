@@ -23,4 +23,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health),
     path("api/auth/", include("members.auth.urls")),
+    path("api/", include("members.urls")),
+    path("api/", include("gate.urls")),
+    path("api/expeditions/", include("expeditions.urls")),
 ]

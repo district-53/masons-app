@@ -28,12 +28,12 @@ instance/
 .DS_Store
 
 # frontend
-frontend/node_modules
-frontend/.pnp
-frontend/.pnp.js
+app/frontend/node_modules
+app/frontend/.pnp
+app/frontend/.pnp.js
 
 # testing
-frontend/coverage
+app/frontend/coverage
 
 # production
-frontend/build
+app/frontend/build
