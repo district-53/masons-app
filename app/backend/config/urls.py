@@ -21,4 +21,5 @@ from .views import health
 urlpatterns = [
     path("api/health/", health),
     path("api/", include("members.urls")),
+    path("api/", include("gate.urls")),
 ]
