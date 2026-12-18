@@ -9,12 +9,12 @@ class SeedTest(TestCase):
     def test_seed(self):
         call_command("seed")
         self.assertEqual(Member.objects.count(), 3)
-        self.assertEqual(Expedition.objects.count(), 3)
+        self.assertEqual(Expedition.objects.count(), 7)
         self.assertEqual(Card.objects.count(), 3)
-        self.assertEqual(CollectionItem.objects.count(), 3)
+        self.assertEqual(CollectionItem.objects.count(), 7)
 
         call_command("seed")
         self.assertEqual(Member.objects.count(), 3)
-        self.assertEqual(Expedition.objects.count(), 3)
+        self.assertEqual(Expedition.objects.count(), 7)
         self.assertEqual(Card.objects.count(), 3)
-        self.assertEqual(CollectionItem.objects.count(), 3)
+        self.assertEqual(CollectionItem.objects.count(), 7)
