@@ -4,6 +4,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from gate.permissions import HasGatePass
 
 from .serializers import LoginSerializer, MemberSerializer, RegisterSerializer
 
@@ -17,7 +18,7 @@ class CsrfView(APIView):
 
 
 class RegisterView(APIView):
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [HasGatePass]
 
     def post(self, request):
         s = RegisterSerializer(data=request.data)
