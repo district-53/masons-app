@@ -44,7 +44,7 @@ class Participant(models.Model):
         db_table = "participants"
         constraints = [
             models.UniqueConstraint(fields=["expedition", "member"], name="uq_join_once"),
-        ] 
+        ]
 
 
 class Comment(models.Model):
