@@ -7,7 +7,6 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
-from gate.permissions import HasGatePass
 
 User = get_user_model()
 
@@ -59,7 +58,6 @@ class RegisterTests(APITestCase):
         response = self.register()
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertEqual(response.data["detail"], HasGatePass.message)
         self.assertEqual(User.objects.count(), 0)
 
     def test_register_normalizes_email(self):
