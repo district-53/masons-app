@@ -1,11 +1,11 @@
 import React from "react";
 import './Loader.css';
 
-function Loader() {
+function Loader({msg}) {
     return (
         <div className="page-loading">
             <div className="spinner" />
-            <p>Loading profile...</p>
+            <p>{msg || "Loading..."}</p>
         </div>
     )
 }

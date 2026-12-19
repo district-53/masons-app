@@ -1,0 +1,94 @@
+from datetime import timedelta
+from django.urls import reverse
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from members.models import Member
+from .models import Comment, Expedition, Kind, Participant, Status
+
+
+class ExpeditionTests(APITestCase):
+    def setUp(self):
+        self.leader = Member.objects.create_user(
+            username="leader", email="leader@test.com", password="password123"
+        )
+        self.user = Member.objects.create_user(
+            username="member1", email="member1@test.com", password="password123"
+        )
+        self.other = Member.objects.create_user(
+            username="member2", email="member2@test.com", password="password123"
+        )
+        now = timezone.now()
+        self.expedition = Expedition.objects.create(
+            leader=self.leader,
+            title="Test",
+            description="Desc",
+            kind=Kind.OTHER,
+            status=Status.OPEN,
+            latitude=49.8397,
+            longitude=24.0297,
+            starts_at=now + timedelta(days=1),
+            ends_at=now + timedelta(days=2),
+            max_members=2,
+        )
+        Participant.objects.create(expedition=self.expedition, member=self.leader)
+        self.list_url = reverse("expedition-list")
+        self.join_url = reverse("expedition-join", args=[self.expedition.id])
+        self.leave_url = reverse("expedition-leave", args=[self.expedition.id])
+        self.comment_url = reverse("expedition-comment", args=[self.expedition.id])
+
+    def test_list_expeditions(self):
+        response = self.client.get(self.list_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["participants_count"], 1)
+        self.assertFalse(response.data[0]["joined"])
+
+    def test_join_success(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post(self.join_url)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(response.data["joined"])
+        self.assertEqual(response.data["participants_count"], 2)
+
+    def test_join_twice_fails(self):
+        self.client.force_authenticate(user=self.user)
+        self.client.post(self.join_url)
+        response = self.client.post(self.join_url)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_join_full_fails(self):
+        Participant.objects.create(expedition=self.expedition, member=self.user)
+        self.client.force_authenticate(user=self.other)
+        response = self.client.post(self.join_url)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_join_finished_or_cancelled_fails(self):
+        self.client.force_authenticate(user=self.user)
+        for bad_status in [Status.FINISHED, Status.CANCELLED]:
+            self.expedition.status = bad_status
+            self.expedition.save()
+            response = self.client.post(self.join_url)
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_leave_expedition(self):
+        self.client.force_authenticate(user=self.user)
+        self.assertEqual(
+            self.client.post(self.leave_url).status_code, status.HTTP_400_BAD_REQUEST
+        )
+        self.client.post(self.join_url)
+        response = self.client.post(self.leave_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data["joined"])
+        self.assertEqual(response.data["participants_count"], 1)
+
+    def test_comments(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post(self.comment_url, {"text": "Hi"})
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["text"], "Hi")
+        self.assertEqual(Comment.objects.count(), 1)
+        get_response = self.client.get(self.comment_url)
+        self.assertEqual(get_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(get_response.data), 1)

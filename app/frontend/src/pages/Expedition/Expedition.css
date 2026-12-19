@@ -1,0 +1,212 @@
+.expedition-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: var(--container-max, 1200px);
+    margin: 0 auto;
+    padding: 28px 24px;
+}
+
+.expedition-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.expedition-back {
+    color: var(--text-graphite, #8e929b);
+    font-size: 14px;
+    transition: color var(--transition-fast, 150ms ease);
+}
+
+.expedition-back:hover {
+    color: var(--accent-brass, #c8a45d);
+}
+
+.expedition-id {
+    color: var(--text-muted, #5c606a);
+    font-family: var(--font-mono, monospace);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+}
+
+.expedition-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 6px;
+}
+
+.expedition-hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.expedition-hero__badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.expedition-kind {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-xs, 2px);
+    border: 1px solid var(--border-brass, rgba(200, 164, 93, 0.45));
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.expedition-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-xs, 2px);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.expedition-status--open {
+    color: #6fd3a7;
+    background-color: var(--status-verified-bg, rgba(46, 111, 86, 0.14));
+    border: 1px solid rgba(46, 111, 86, 0.45);
+}
+
+.expedition-status--finished {
+    color: var(--accent-brass, #c8a45d);
+    background-color: var(--accent-brass-muted, rgba(200, 164, 93, 0.12));
+    border: 1px solid var(--border-brass, rgba(200, 164, 93, 0.45));
+}
+
+.expedition-status--cancelled {
+    color: #e07b7b;
+    background-color: var(--status-restricted-bg, rgba(140, 45, 45, 0.16));
+    border: 1px solid var(--border-wax, rgba(140, 45, 45, 0.55));
+}
+
+.expedition-title {
+    margin: 0;
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 34px;
+    line-height: 1.2;
+    color: var(--text-parchment, #eae6df);
+}
+
+.expedition-description {
+    margin: 0;
+    color: var(--text-graphite, #8e929b);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 72ch;
+}
+
+.expedition-join-button {
+    flex-shrink: 0;
+}
+
+.expedition-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.expedition-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.expedition-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.expedition-detail__label {
+    color: var(--text-muted, #5c606a);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.expedition-detail__value {
+    color: var(--text-parchment, #eae6df);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.expedition-detail__mono {
+    font-family: var(--font-mono, monospace);
+    font-size: 14px;
+}
+
+.expedition-map-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.expedition-map-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-graphite, #8e929b);
+}
+
+.expedition-map-card__coords {
+    font-family: var(--font-mono, monospace);
+    color: var(--accent-brass, #c8a45d);
+}
+
+.expedition-map-card__frame {
+    height: 240px;
+    border: 1px solid var(--border-strong, #343946);
+    border-radius: var(--radius-sm, 4px);
+    overflow: hidden;
+}
+
+.expedition-map {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.expedition-map-pin {
+    background: transparent;
+    border: none;
+}
+
+@media (max-width: 820px) {
+    .expedition-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .expedition-page {
+        padding: 20px 16px;
+    }
+
+    .expedition-title {
+        font-size: 26px;
+    }
+
+    .expedition-details-grid {
+        grid-template-columns: 1fr;
+    }
+}

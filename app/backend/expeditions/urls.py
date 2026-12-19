@@ -1,6 +1,14 @@
 from django.urls import path
-from .views import ExpeditionListView
+from .views import (
+    ExpeditionCommentView,
+    ExpeditionListView,
+    JoinExpeditionView,
+    LeaveExpeditionView,
+)
 
 urlpatterns = [
     path("", ExpeditionListView.as_view(), name="expedition-list"),
+    path("<int:pk>/join/", JoinExpeditionView.as_view(), name="expedition-join"),
+    path("<int:pk>/leave/", LeaveExpeditionView.as_view(), name="expedition-leave"),
+    path("<int:pk>/comments/", ExpeditionCommentView.as_view(), name="expedition-comment"),
 ]
