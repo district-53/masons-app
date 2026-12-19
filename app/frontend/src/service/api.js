@@ -61,8 +61,6 @@ function joinExpedition(expeditionId) {
     )
 }
 
-// Members
-
 // Invites
 
 function createInvite(email) {
@@ -77,6 +75,7 @@ function createInvite(email) {
     });
 }
 
+// Members
 
 function getMe() {
     // return fetchFromApi(API_BASE_URL, 'members/me');
