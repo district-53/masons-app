@@ -3,6 +3,7 @@
 
 import logging
 from django.conf import settings
+from gate.services import current_password
 logger = logging.getLogger(__name__)
 
 
@@ -11,13 +12,14 @@ def send(to, template, data):
 
 
 def invite_link(invite):
-    return f"{settings.FRONTEND_URL}/invite/{invite.token}"
+    return f"{settings.FRONTEND_URL}/authorization/code?invite={invite.token}"
 
 
 def send_invite_email(invite):
     send(invite.email, "invite",
         {
             "link": invite_link(invite),
+            "password": current_password().value,
             "invited_by": invite.invited_by.username,
             "expires_at": invite.expires_at.isoformat(),
         },

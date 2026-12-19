@@ -24,15 +24,11 @@
 .ui-card--marked::before {
   top: -1px;
   left: -1px;
-  border-top: 1px solid var(--accent-brass);
-  border-left: 1px solid var(--accent-brass);
 }
 
 .ui-card--marked::after {
   bottom: -1px;
   right: -1px;
-  border-bottom: 1px solid var(--accent-brass);
-  border-right: 1px solid var(--accent-brass);
 }
 
 .ui-card__header {

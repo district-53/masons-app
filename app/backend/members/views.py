@@ -1,7 +1,8 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
+from gate.permissions import HasGatePass
 from rest_framework.response import Response
 
 from . import services
@@ -19,7 +20,7 @@ def create_invite(request):
 
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@permission_classes([HasGatePass])
 def check_invite(request, token):
     invite = get_object_or_404(Invite.objects.open(), token=token)
     return Response(InviteSerializer(invite).data)
