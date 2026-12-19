@@ -4,6 +4,7 @@ import './Profile.css';
 import Loader from "../../components/Loader/Loader.jsx";
 import Expedition from "./Expedition.jsx";
 import Card from "./Card.jsx";
+import Invite from "./Invite.jsx";
 import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
 import { getMe, getMember } from "../../service/api.js";
 
@@ -15,6 +16,7 @@ function Profile() {
     const [formError, setFormError] = useState(null);
     const [success, setSuccess] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isInviteOpen, setIsInviteOpen] = useState(false);
 
     const [firstname, setFirstname] = useState('');
     const [lastname, setLastname] = useState('');
@@ -146,9 +148,14 @@ function Profile() {
 
                 <div className="profile-actions">
                     {currentUser && (
-                        <Button type="button" className="profile-btn profile-btn--primary" onClick={handleEditProfile}>
-                            Edit Profile
-                        </Button>
+                        <>
+                            <Button type="button" className="profile-btn profile-btn--secondary" onClick={() => setIsInviteOpen(true)}>
+                                Invite a Brother
+                            </Button>
+                            <Button type="button" className="profile-btn profile-btn--primary" onClick={handleEditProfile}>
+                                Edit Profile
+                            </Button>
+                        </>
                     )}
                 </div>
             </section>
@@ -224,6 +231,7 @@ function Profile() {
                     </section>
                 </aside>
             </div>
+            <Invite isOpen={isInviteOpen} onClose={() => setIsInviteOpen(false)} />
             <Modal
                 title="Edit Profile"
                 isOpen={isModalOpen}

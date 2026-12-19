@@ -127,7 +127,7 @@ class InviteEmailTests(TestCase):
         invite = Invite.objects.create(
             email="new@example.com", invited_by=jon, expires_at=timezone.now() + timedelta(hours=24)
         )
-        with patch("members.emails.send") as send:
+        with patch("members.emails.send_email") as send:
             send_invite_email(invite)
 
         to, template, data = send.call_args.args

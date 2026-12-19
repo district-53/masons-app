@@ -1,0 +1,12 @@
+{% load tz %}{% autoescape off %}A new expedition is called
+
+Brother {{ name }}, brother {{ leader }} calls the brotherhood to a new expedition.
+
+{{ title }} ({{ kind }})
+{% if description %}{{ description }}
+{% endif %}{{ starts_at|timezone:time_zone|date:"j F, H:i" }} - {{ ends_at|timezone:time_zone|date:"j F, H:i" }} (Kyiv time)
+
+See the expedition: {{ link }}
+
+This letter is meant only for you. Do not forward it.
+{% endautoescape %}

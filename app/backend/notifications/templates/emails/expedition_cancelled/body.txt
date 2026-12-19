@@ -1,0 +1,11 @@
+{% load tz %}{% autoescape off %}The expedition is cancelled
+
+Brother {{ name }}, the expedition you joined will not take place.
+
+{{ title }}
+Was planned for {{ starts_at|timezone:time_zone|date:"j F, H:i" }} (Kyiv time)
+
+Find another expedition: {{ map_link }}
+
+This letter is meant only for you. Do not forward it.
+{% endautoescape %}
