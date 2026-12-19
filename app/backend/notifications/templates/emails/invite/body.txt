@@ -1,0 +1,12 @@
+{% load tz %}{% autoescape off %}You are invited to District 53
+
+Brother {{ invited_by }} calls you to join District 53.
+
+Your code for the gate: {{ password }}
+
+Open the gate: {{ link }}
+
+The code and the link work until {{ expires_at|timezone:time_zone|date:"j F, H:i" }} (Kyiv time).
+
+This letter is meant only for you. Do not forward it.
+{% endautoescape %}

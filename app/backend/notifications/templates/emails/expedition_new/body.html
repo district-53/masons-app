@@ -1,0 +1,27 @@
+{% extends "emails/base.html" %}
+{% load tz %}
+
+{% block title %}New expedition{% endblock %}
+
+{% block heading %}A new expedition is called{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px;">Brother {{ name }}, brother {{ leader }} calls the brotherhood to a new expedition.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px; border-left:2px solid #c8a45d;">
+  <tr>
+    <td style="padding:4px 0 4px 16px;">
+      <p style="margin:0 0 4px; font-family:Georgia, 'Times New Roman', serif; font-size:20px; color:#e8e2d4;">{{ title }}</p>
+      <p style="margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:2px; color:#c8a45d;">{{ kind }}</p>
+      {% if description %}<p style="margin:0 0 8px;">{{ description }}</p>{% endif %}
+      <p style="margin:0; font-size:14px; color:#8a8170;">
+        {{ starts_at|timezone:time_zone|date:"j F, H:i" }} &ndash; {{ ends_at|timezone:time_zone|date:"j F, H:i" }} (Kyiv time)
+      </p>
+    </td>
+  </tr>
+</table>
+
+<p style="margin:0;">
+  <a href="{{ link }}" style="display:inline-block; padding:12px 28px; background-color:#c8a45d; color:#141414; text-decoration:none; font-weight:bold;">See the expedition</a>
+</p>
+{% endblock %}

@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'expeditions',
     'cards',
     'gate',
+    'notifications',
 ]
 
 AUTH_USER_MODEL = 'members.Member'
