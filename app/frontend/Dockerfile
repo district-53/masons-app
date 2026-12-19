@@ -1,19 +1,20 @@
-ARG NODE_VERSION=24.14.0-alpine
-
-FROM node:${NODE_VERSION} AS dev
+FROM node:24-alpine AS build
 
 WORKDIR /app
-
 COPY package*.json ./
-
-RUN npm install
+RUN npm ci
 
 COPY . .
+ENV VITE_API_BASE_URL=/api
+RUN npm run build
 
-RUN chown -R node:node /app
+FROM nginx/nginx-unprivileged:stable-alpine
 
-USER node
+USER root
+RUN apk upgrade --no-cache
+USER 101
 
-EXPOSE 3000
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/build /usr/share/nginx/html
 
-CMD ["npm", "run", "start"]
+EXPOSE 8080
