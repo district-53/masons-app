@@ -1,4 +1,5 @@
 import React from "react";
+import { getRarityStyle } from "../../config/rarityConfig.js";
 
 function Card({ name, description, imageUrl, rarity }) {
     return (<article className="collectible-card">
@@ -9,7 +10,14 @@ function Card({ name, description, imageUrl, rarity }) {
                         className="collectible-card-img"
                         loading="lazy"
                     />
-                    <span className="collectible-card-rarity">{rarity}</span>
+                    {rarity && (
+                        <span
+                            className="collectible-card-rarity"
+                            style={getRarityStyle(rarity)}
+                        >
+                            {rarity}
+                        </span>
+                    )}
                 </div>
                 <div className="collectible-card-body">
                     <h3 className="collectible-card-name">{name}</h3>
