@@ -27,6 +27,9 @@ function Navbar() {
           <NavLink to="/" end className={linkClass}>
             Home
           </NavLink>
+          <NavLink to="/cards" className={linkClass}>
+            Cards
+          </NavLink>
           <NavLink to="/map" className={linkClass}>
             Map
           </NavLink>
