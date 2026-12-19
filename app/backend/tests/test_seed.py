@@ -1,8 +1,9 @@
 from django.core.management import call_command
 from django.test import TestCase
-from members.models import Member
-from expeditions.models import Expedition
+
 from cards.models import Card, CollectionItem
+from expeditions.models import Expedition
+from members.models import Member
 
 
 class SeedTest(TestCase):
