@@ -4,6 +4,11 @@ To start the frontend, run the following command:
 
 `npm run start`
 
+The API base URL is configured with the Vite environment variable
+`VITE_API_BASE_URL` (including the `/api` path). For local development, copy
+`.env.example` to `.env` and set the URL for your backend. Docker Compose passes
+the same variable to the frontend service.
+
 ## App structure
 
 ```text
@@ -26,5 +31,4 @@ frontend/
 ├── package.json
 └── README.md
 ```
-
 
