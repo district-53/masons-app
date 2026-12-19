@@ -1,0 +1,22 @@
+{% extends "emails/base.html" %}
+{% load tz %}
+
+{% block title %}You are invited{% endblock %}
+
+{% block heading %}You are invited{% endblock %}
+
+{% block content %}
+<p style="margin:0 0 16px;">Brother {{ invited_by }} calls you to join District 53.</p>
+
+<p style="margin:0 0 8px;">Your code for the gate:</p>
+<p style="margin:0 0 24px; font-family:'Courier New', monospace; font-size:28px; letter-spacing:6px; color:#c8a45d;">{{ password }}</p>
+
+<p style="margin:0 0 24px;">
+  <a href="{{ link }}" style="display:inline-block; padding:12px 28px; background-color:#c8a45d; color:#141414; text-decoration:none; font-weight:bold;">Open the gate</a>
+</p>
+
+<p style="margin:0 0 8px; font-size:13px; color:#8a8170;">If the button does not work, open this link:<br>
+  <a href="{{ link }}" style="color:#c8a45d; word-break:break-all;">{{ link }}</a>
+</p>
+<p style="margin:0; font-size:13px; color:#8a8170;">The code and the link work until {{ expires_at|timezone:time_zone|date:"j F, H:i" }} (Kyiv time).</p>
+{% endblock %}

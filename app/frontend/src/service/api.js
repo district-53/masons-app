@@ -1,4 +1,5 @@
 import fetchFromApi from "../utils/fetch.js";
+import getCookie from "../utils/cookie.js";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
@@ -58,6 +59,20 @@ function joinExpedition(expeditionId) {
             headers: { "Content-Type": "application/json" }
         }
     )
+}
+
+// Invites
+
+function createInvite(email) {
+    return fetch(`${API_BASE_URL}/invites/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken') || '',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ email }),
+    });
 }
 
 // Members
@@ -239,5 +254,6 @@ function getCardsCatalogue() {
 export {
     getExpeditions, getExpedition, createExpedition, joinExpedition,
     getMember, getMe,
-    getCardsCatalogue
+    getCardsCatalogue,
+    createInvite
 };
