@@ -183,11 +183,41 @@ function getCardsCatalogue() {
             imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI8-9G3yOHHYS_7M7xCjXqQE_af-ay6B_zhNCHEsuxsg&s=10'
         },
         {
-            name: 'Horse shit',
-            description: 'A rare horse shit card.',
-            rarity: 'Common',
-            imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZ-Ot3hNigjz-zhuaCTc5BPwe7Ly7ZZRYlmlO_hzNtiA&s=10'
+            name: 'Yeti',
+            description: 'A rare yeti card.',
+            rarity: 'Legendary',
+            imageUrl: 'https://media.istockphoto.com/id/1362368205/ru/%D1%84%D0%BE%D1%82%D0%BE/%D0%B9%D0%B5%D1%82%D0%B8-%D0%B8%D0%BB%D0%B8-%D0%BE%D1%82%D0%B2%D1%80%D0%B0%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%81%D0%BD%D0%B5%D0%B3%D0%BE%D0%B2%D0%B8%D0%BA-3d-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F.jpg?s=612x612&w=0&k=20&c=IURLTTV_1ETyYMA25yLhUosWLFH9gIZw38t4A4P-DEs=',
         },
+        {
+            name: 'Golden sword',
+            description: 'A rare golden sword card.',
+            rarity: 'Rare',
+            imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI8-9G3yOHHYS_7M7xCjXqQE_af-ay6B_zhNCHEsuxsg&s=10'
+        },
+        {
+            name: 'Yeti',
+            description: 'A rare yeti card.',
+            rarity: 'Common',
+            imageUrl: 'https://media.istockphoto.com/id/1362368205/ru/%D1%84%D0%BE%D1%82%D0%BE/%D0%B9%D0%B5%D1%82%D0%B8-%D0%B8%D0%BB%D0%B8-%D0%BE%D1%82%D0%B2%D1%80%D0%B0%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%81%D0%BD%D0%B5%D0%B3%D0%BE%D0%B2%D0%B8%D0%BA-3d-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F.jpg?s=612x612&w=0&k=20&c=IURLTTV_1ETyYMA25yLhUosWLFH9gIZw38t4A4P-DEs=',
+        },
+        {
+            name: 'Golden sword',
+            description: 'A rare golden sword card.',
+            rarity: 'Epic',
+            imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI8-9G3yOHHYS_7M7xCjXqQE_af-ay6B_zhNCHEsuxsg&s=10'
+        },
+        {
+            name: 'Yeti',
+            description: 'A rare yeti card.',
+            rarity: 'Legendary',
+            imageUrl: 'https://media.istockphoto.com/id/1362368205/ru/%D1%84%D0%BE%D1%82%D0%BE/%D0%B9%D0%B5%D1%82%D0%B8-%D0%B8%D0%BB%D0%B8-%D0%BE%D1%82%D0%B2%D1%80%D0%B0%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%81%D0%BD%D0%B5%D0%B3%D0%BE%D0%B2%D0%B8%D0%BA-3d-%D0%B8%D0%BB%D0%BB%D1%8E%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F.jpg?s=612x612&w=0&k=20&c=IURLTTV_1ETyYMA25yLhUosWLFH9gIZw38t4A4P-DEs=',
+        },
+        {
+            name: 'Golden sword',
+            description: 'A rare golden sword card.',
+            rarity: 'Epic',
+            imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI8-9G3yOHHYS_7M7xCjXqQE_af-ay6B_zhNCHEsuxsg&s=10'
+        }
     ]);
 }
 
