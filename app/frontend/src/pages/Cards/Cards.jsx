@@ -47,7 +47,7 @@ function Cards() {
             ) : (
                 <div className="cards-grid">
                     {cards.map(card => (
-                        <article className="catalogue-card" key={card.name}>
+                        <article className="catalogue-card" key={card.id}>
                             <div className="catalogue-card-media">
                                 <img
                                     src={card.imageUrl}
