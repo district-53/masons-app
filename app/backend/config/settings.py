@@ -38,7 +38,7 @@ DAILY_PASSWORD_CHANGE_HOUR = env.int("DAILY_PASSWORD_CHANGE_HOUR", default=0)
 INVITE_MAX_GATE_ATTEMPTS = env.int("INVITE_MAX_GATE_ATTEMPTS", default=3)
 
 REST_FRAMEWORK = {
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
 }
 
 
