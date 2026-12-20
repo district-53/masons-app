@@ -116,10 +116,10 @@ Body: {"text": "string"}
 
 POST /api/trade/
 Requires login and X-CSRFToken. Creates a trade request from the logged-in user to `receiver`.
-Body: `{"sender": 1, "receiver": 2}` (`sender` must currently be included and should be the logged-in user's ID; the server sets the saved sender to the logged-in user).
+Body: `{"receiver": 2, "sender_items": [11, 14], "receiver_items": [8]}`. `sender_items` are card IDs owned by the logged-in user; `receiver_items` are card IDs owned by `receiver`. Both lists must contain at least one card, and cards cannot be repeated. The sender is taken from the authenticated session.
 201: trade object:
-`{"id": 1, "sender": 1, "receiver": 2, "created_at": "ISO-8601", "accepted": null, "sender_items": [], "receiver_items": []}`
-400: validation error (for example, missing or invalid sender/receiver)
+`{"id": 1, "sender": 1, "receiver": 2, "created_at": "ISO-8601", "accepted": null, "sender_items": [{"id": 1, "trade_request": 1, "card": {"id": 11, "name": "Card name", "description": "Description", "rarity": "common", "picture": "card.png"}, "offered": true}], "receiver_items": [{"id": 2, "trade_request": 1, "card": {"id": 8, "name": "Other card", "description": "Description", "rarity": "rare", "picture": "other.png"}, "offered": false}]}`
+400: validation error (missing/invalid receiver or card IDs, self-trade, or cards not owned by the expected member)
 403: not logged in or missing CSRF token
 
 GET /api/trade/<id>/
@@ -136,8 +136,9 @@ Requires login. Lists trade requests sent by the logged-in user (not requests th
 POST /api/trade/<id>/accept/
 Requires login and X-CSRFToken. Only the trade's receiver can accept a pending request.
 Body: empty
-200: updated trade object (`accepted`: `true`)
+200: updated trade object (`accepted`: `true`); the offered cards are transferred to the receiver and requested cards to the sender
 400: `{"detail": "Trade request has already been responded to."}`
+400: `{"detail": "One or more cards are no longer owned by the expected member."}` if card ownership changed before acceptance
 404: trade request not found or the logged-in user is not its receiver
 403: not logged in or missing CSRF token
 
@@ -157,7 +158,7 @@ Body: empty
 404: trade request not found or the logged-in user is not its sender
 403: not logged in or missing CSRF token
 
-Note: trade creation currently accepts only the sender and receiver IDs; `sender_items` and `receiver_items` are read-only response fields, so card items cannot be submitted through this API yet.
+When a trade is accepted, transferred collection entries are recreated for their new owners with no expedition association; the original expedition reward remains represented by the trade history, not as the new owner's reward.
 
 ## Emails / Notifications
 
