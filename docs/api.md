@@ -112,6 +112,53 @@ Body: {"text": "string"}
 403: not logged in
 404: expedition not found
 
+## Trades
+
+POST /api/trade/
+Requires login and X-CSRFToken. Creates a trade request from the logged-in user to `receiver`.
+Body: `{"sender": 1, "receiver": 2}` (`sender` must currently be included and should be the logged-in user's ID; the server sets the saved sender to the logged-in user).
+201: trade object:
+`{"id": 1, "sender": 1, "receiver": 2, "created_at": "ISO-8601", "accepted": null, "sender_items": [], "receiver_items": []}`
+400: validation error (for example, missing or invalid sender/receiver)
+403: not logged in or missing CSRF token
+
+GET /api/trade/<id>/
+Requires login.
+200: trade object with `id`, `sender`, `receiver`, `created_at`, `accepted`, `sender_items`, and `receiver_items`. Each item contains `id`, `trade_request`, `card` (card object with `id`, `name`, `description`, `rarity`, `picture`), and `offered`.
+404: trade request not found
+403: not logged in
+
+GET /api/trades/
+Requires login. Lists trade requests sent by the logged-in user (not requests they received).
+200: list of trade objects (same shape as GET /api/trade/<id>/)
+403: not logged in
+
+POST /api/trade/<id>/accept/
+Requires login and X-CSRFToken. Only the trade's receiver can accept a pending request.
+Body: empty
+200: updated trade object (`accepted`: `true`)
+400: `{"detail": "Trade request has already been responded to."}`
+404: trade request not found or the logged-in user is not its receiver
+403: not logged in or missing CSRF token
+
+POST /api/trade/<id>/reject/
+Requires login and X-CSRFToken. Only the trade's receiver can reject a pending request.
+Body: empty
+200: updated trade object (`accepted`: `false`)
+400: `{"detail": "Trade request has already been responded to."}`
+404: trade request not found or the logged-in user is not its receiver
+403: not logged in or missing CSRF token
+
+POST /api/trade/<id>/decline/
+Requires login and X-CSRFToken. Only the trade's sender can decline a pending request; this deletes the request.
+Body: empty
+200: `{"detail": "Trade request declined."}`
+400: `{"detail": "Trade request has already been responded to."}`
+404: trade request not found or the logged-in user is not its sender
+403: not logged in or missing CSRF token
+
+Note: trade creation currently accepts only the sender and receiver IDs; `sender_items` and `receiver_items` are read-only response fields, so card items cannot be submitted through this API yet.
+
 ## Emails / Notifications
 
 Templates currently in the backend:
