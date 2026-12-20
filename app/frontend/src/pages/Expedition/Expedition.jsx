@@ -9,7 +9,7 @@ import './Expedition.css';
 import { getPinIcon, TYPE_STYLES } from '../../config/mapConfig.js';
 import { formatDate } from '../../utils/formatters.js';
 import {Button} from "../../components/ui/index.js";
-import { joinExpedition } from "../../service/api.js";
+import { joinExpedition, leaveExpedition } from "../../service/api.js";
 
 function Expedition() {
     const { id } = useParams();
@@ -59,15 +59,23 @@ function Expedition() {
     }
 
     async function handleJoinExpedition(expeditionId) {
-        try {
-            const response = await joinExpedition(expeditionId);
-            if (response.ok !== true) {
-                throw new Error('Failed to join expedition.');
-            }
-            setJoined(true);
-        } catch {
-            setError('Failed to join expedition. Please try again later.');
-        }
+        joinExpedition(expeditionId)
+            .then(() => {
+                setJoined(true);
+            })
+            .catch((error) => {
+                setError('Error: ' + error.message);
+            });
+    }
+
+    async function handleLeaveExpedition(expeditionId) {
+        leaveExpedition(expeditionId)
+            .then(() => {
+                setJoined(false);
+            })
+            .catch((error) => {
+                setError('Error: ' + error.message);
+            });
     }
 
     const statusKey = (expedition.status || 'open').toLowerCase();
@@ -103,8 +111,8 @@ function Expedition() {
                         </p>
                     </div>
                     {joined ? (
-                        <Button variant="secondary" className="expedition-join-button" disabled>
-                            Joined
+                        <Button variant="secondary" className="expedition-join-button" onClick={() => handleLeaveExpedition(expedition.id)}>
+                            Leave
                         </Button>
                     ) : (
                         <Button variant="primary" className="expedition-join-button" onClick={() => handleJoinExpedition(expedition.id)}>

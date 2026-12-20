@@ -1,4 +1,4 @@
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, status
@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from gate.permissions import HasGatePass
 
-from .serializers import LoginSerializer, MemberSerializer, RegisterSerializer
+from .serializers import LoginSerializer, MemberSerializer, RegisterSerializer, EditSerializer
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
@@ -51,4 +51,12 @@ class MeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        return Response(MemberSerializer(request.user).data)
+
+    def post(self, request):
+        s = EditSerializer(request.user, data=request.data, partial=True)
+        s.is_valid(raise_exception=True)
+        s.save()
+        if s.validated_data.get("password"):
+            update_session_auth_hash(request, request.user)
         return Response(MemberSerializer(request.user).data)
