@@ -51,8 +51,44 @@ Requires login and X-CSRFToken.
 
 GET /api/auth/me/
 Requires login.
-200: {"id": 1, "username": "string", "email": "string"}
+200: {"id": 1, "username": "string", "email": "string", "first_name": "string", "last_name": "string", "gets_news": true, "collection_visible": true}
 403: not logged in
+
+## Member Profiles
+
+GET /api/member/me/
+Requires login or a valid gate pass.
+Returns the current member's profile, cards, and expeditions.
+200:
+```json
+{
+  "id": 1,
+  "username": "string",
+  "email": "string",
+  "first_name": "string",
+  "last_name": "string",
+  "gets_news": true,
+  "collection_visible": true,
+  "cards": [
+    {
+      "id": 1,
+      "name": "string",
+      "description": "string",
+      "rarity": "common",
+      "imageUrl": "string"
+    }
+  ],
+  "expeditions": [
+    {"id": 1, "name": "string", "status": "open"}
+  ]
+}
+```
+The cards list contains cards in the member's collection. The expeditions list includes expeditions they lead or joined.
+
+GET /api/member/<member_id>/
+Requires login or a valid gate pass.
+Returns the same profile shape for the requested member.
+404: member not found
 
 ## Invites
 
@@ -78,6 +114,7 @@ Requires login.
 POST /api/expeditions/
 Requires login and X-CSRFToken. Creator is automatically added as a participant.
 Body: {"title": "string", "description": "string", "kind": "creature|phenomenon|artifact|place|other", "status": "open|finished|cancelled", "latitude": 48.16, "longitude": 24.5, "starts_at": "ISO-8601", "ends_at": "ISO-8601", "max_members": 5}
+Latitude and longitude must be within -90..90 and -180..180 respectively, and support up to 6 decimal places.
 201: created expedition object
 400: validation error
 401 / 403: not logged in
