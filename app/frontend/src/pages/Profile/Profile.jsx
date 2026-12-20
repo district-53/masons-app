@@ -115,7 +115,6 @@ function Profile() {
                     setLoading(false);
                 }
             });
-
         return () => {
             isCurrentRequest = false;
         };
@@ -170,9 +169,9 @@ function Profile() {
                         </div>
                         {user?.cards?.length ? (
                             <div className="profile-cards-grid">
-                                {user.cards.map((card, index) => (
+                                {user.cards.map((card) => (
                                     <Card
-                                        key={index}
+                                        key={card.id}
                                         name={card.name}
                                         description={card.description}
                                         imageUrl={card.imageUrl}

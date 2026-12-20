@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Card, Input } from '../../components/ui';
 import './Authorization.css';
 
-const GATE_URL = 'http://localhost:8000/api/gate/';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+const GATE_URL = `${API_BASE_URL}/gate/`;
 
 function AuthorizationCode() {
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ function AuthorizationCode() {
   return (
     <div className="auth-page">
       <div className="auth-container">
-        
+
         <Card title="Enter Secret Code" marked>
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <Input
