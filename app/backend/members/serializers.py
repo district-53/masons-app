@@ -1,5 +1,8 @@
 from rest_framework import serializers
 from .models import Invite, Member
+from django.db.models import Q
+from cards.models import CollectionItem
+from expeditions.models import Expedition
 
 
 class InviteCreateSerializer(serializers.Serializer):
@@ -17,3 +20,40 @@ class InviteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Invite
         fields = ["email", "expires_at"]
+
+class MemberCardSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source="card_id", read_only=True)
+    name = serializers.CharField(source="card.name", read_only=True)
+    description = serializers.CharField(source="card.description", read_only=True)
+    rarity = serializers.CharField(source="card.rarity", read_only=True)
+    imageUrl = serializers.CharField(source="card.picture", read_only=True)
+
+    class Meta:
+        model = CollectionItem
+        fields = ["id", "name", "description", "rarity", "imageUrl"]
+
+
+class MemberExpeditionSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(source="title", read_only=True)
+
+    class Meta:
+        model = Expedition
+        fields = ["id", "name", "status"]
+
+
+class MemberSerializer(serializers.ModelSerializer):
+    cards = MemberCardSerializer(source="collection", many=True, read_only=True)
+    expeditions = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Member
+        fields = [
+            "id", "username", "email", "first_name", "last_name",
+            "gets_news", "collection_visible", "cards", "expeditions",
+        ]
+
+    def get_expeditions(self, member):
+        expeditions = Expedition.objects.filter(
+            Q(leader=member) | Q(participants__member=member)
+        ).distinct()
+        return MemberExpeditionSerializer(expeditions, many=True).data

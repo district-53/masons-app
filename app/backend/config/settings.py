@@ -33,6 +33,8 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 
+MAILER_URL = env("MAILER_URL", default="")
+
 DAILY_PASSWORD_TIME_ZONE = env("DAILY_PASSWORD_TIME_ZONE", default="Europe/Kyiv")
 DAILY_PASSWORD_CHANGE_HOUR = env.int("DAILY_PASSWORD_CHANGE_HOUR", default=0)
 INVITE_MAX_GATE_ATTEMPTS = env.int("INVITE_MAX_GATE_ATTEMPTS", default=3)
@@ -53,6 +55,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
+    'django_prometheus',
     'members',
     'expeditions',
     'cards',
@@ -68,6 +71,7 @@ CORS_ALLOW_CREDENTIALS = True  # allow the login cookie
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
 MIDDLEWARE = [
+    'django_prometheus.middleware.PrometheusBeforeMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -76,6 +80,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django_prometheus.middleware.PrometheusAfterMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -96,6 +101,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
+PROMETHEUS_METRICS_EXPORT_PORT_RANGE = range(8001, 8010)
 
 
 # Database

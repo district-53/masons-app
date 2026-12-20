@@ -6,8 +6,9 @@ from gate.permissions import HasGatePass
 from rest_framework.response import Response
 
 from . import services
-from .models import Invite
-from .serializers import InviteCreateSerializer, InviteSerializer
+from .models import Invite, Member
+from .serializers import InviteCreateSerializer, InviteSerializer, MemberSerializer
+from notifications.email import EmailNotSent
 
 
 @api_view(["POST"])
@@ -15,7 +16,14 @@ from .serializers import InviteCreateSerializer, InviteSerializer
 def create_invite(request):
     serializer = InviteCreateSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    invite = services.create_invite(serializer.validated_data["email"], request.user)
+
+    try:
+        invite = services.create_invite(serializer.validated_data["email"], request.user)
+    except EmailNotSent:
+        return Response(
+            {"detail": "Could not send the invite email. Try again later."},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
     return Response(InviteSerializer(invite).data, status=status.HTTP_201_CREATED)
 
 
@@ -24,3 +32,14 @@ def create_invite(request):
 def check_invite(request, token):
     invite = get_object_or_404(Invite.objects.open(), token=token)
     return Response(InviteSerializer(invite).data)
+
+@api_view(["GET"])
+@permission_classes([HasGatePass])
+def get_my_profile(request):
+    return Response(MemberSerializer(request.user).data)
+
+@api_view(["GET"])
+@permission_classes([HasGatePass])
+def get_profile(request, member_id):
+    member = get_object_or_404(Member, id=member_id)
+    return Response(MemberSerializer(member).data)

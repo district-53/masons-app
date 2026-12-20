@@ -10,15 +10,20 @@ import getCookie from './utils/cookie.js';
 
 import {useEffect} from "react";
 
+import {getMe} from "./service/api.js";
+
 
 function MainLayout() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const token = getCookie('token');
-        if (!token) {
-            navigate('/authorization/code', { replace: true });
-        }
+        const me = getMe()
+            .then((response) => {
+
+            })
+            .catch((error) => {
+                navigate('/authorization/code', { replace: true });
+            });
     }, []);
 
   return (

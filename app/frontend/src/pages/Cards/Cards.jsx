@@ -50,7 +50,7 @@ function Cards() {
                         <article className="catalogue-card" key={card.id}>
                             <div className="catalogue-card-media">
                                 <img
-                                    src={card.imageUrl}
+                                    src={card.picture}
                                     alt={card.name}
                                     className="catalogue-card-img"
                                     loading="lazy"

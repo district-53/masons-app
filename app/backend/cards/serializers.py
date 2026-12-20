@@ -126,3 +126,11 @@ class TradeRequestSerializer(serializers.ModelSerializer):
             "receiver_items",
         ]
         read_only_fields = ["id", "created_at"]
+
+
+class CollectionItemSerializer(serializers.ModelSerializer):
+    card = CardSerializer(read_only=True)
+
+    class Meta:
+        model = CollectionItem
+        fields = ["id", "card", "expedition", "received_at"]

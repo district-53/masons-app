@@ -2,6 +2,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("member/me/", views.get_my_profile),
+    path("member/<int:member_id>/", views.get_profile),
     path("invites/", views.create_invite),
     path("invites/<str:token>/", views.check_invite),
 ]
