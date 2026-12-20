@@ -4,6 +4,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promauto"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 type Config struct {
@@ -11,6 +15,11 @@ type Config struct {
 	SMTPPort string
 	From     string
 }
+
+var sendDuration = promauto.NewHistogramVec(prometheus.HistogramOpts{
+	Name: "mailer_send_duration_seconds",
+	Help: "Time to handle a /send request, by status code and method.",
+}, []string{"code", "method"})
 
 func main() {
 	config := Config{
@@ -21,7 +30,12 @@ func main() {
 	server := &Server{config: config}
 
 	http.HandleFunc("GET /health", server.health)
-	http.HandleFunc("POST /send", server.sendEmail)
+	http.Handle("POST /send", promhttp.InstrumentHandlerDuration(sendDuration, http.HandlerFunc(server.sendEmail)))
+
+	go func() {
+		log.Println("metrics on :9100")
+		log.Fatal(http.ListenAndServe(":9100", promhttp.Handler()))
+	}()
 
 	log.Println("mailer listens on :8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
