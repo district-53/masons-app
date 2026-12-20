@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 from .models import Expedition, Participant, Status
 from .serializers import CommentSerializer, ExpeditionSerializer
-
+from cards.services import reward_expedition_participants
 
 class ExpeditionListView(APIView):
     permission_classes = [IsAuthenticatedOrReadOnly]
@@ -128,3 +128,34 @@ class ExpeditionCommentView(APIView):
             serializer.save(expedition=expedition, author=request.user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class FinishExpeditionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        expedition = get_object_or_404(Expedition, pk=pk)
+
+        if expedition.leader != request.user:
+            return Response(
+                {"detail": "Only the leader can finish this expedition."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        if expedition.status != Status.OPEN:
+            return Response(
+                {"detail": f"Cannot finish a {expedition.status} expedition."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        expedition.status = Status.FINISHED
+        expedition.save(update_fields=["status"])
+        rewards = reward_expedition_participants(expedition)
+
+        return Response(
+            {
+                "id": expedition.id,
+                "status": expedition.status,
+                "rewards_count": len(rewards),
+            },
+            status=status.HTTP_200_OK,
+        )
