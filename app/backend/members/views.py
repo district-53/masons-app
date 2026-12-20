@@ -6,9 +6,8 @@ from gate.permissions import HasGatePass
 from rest_framework.response import Response
 
 from . import services
-from .models import Invite
-from .serializers import InviteCreateSerializer, InviteSerializer
-
+from .models import Invite, Member
+from .serializers import InviteCreateSerializer, InviteSerializer, MemberSerializer
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
@@ -24,3 +23,14 @@ def create_invite(request):
 def check_invite(request, token):
     invite = get_object_or_404(Invite.objects.open(), token=token)
     return Response(InviteSerializer(invite).data)
+
+@api_view(["GET"])
+@permission_classes([HasGatePass])
+def get_my_profile(request):
+    return Response(MemberSerializer(request.user).data)
+
+@api_view(["GET"])
+@permission_classes([HasGatePass])
+def get_profile(request, member_id):
+    member = get_object_or_404(Member, id=member_id)
+    return Response(MemberSerializer(member).data)

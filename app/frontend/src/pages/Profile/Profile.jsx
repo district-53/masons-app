@@ -6,7 +6,7 @@ import Expedition from "./Expedition.jsx";
 import Card from "./Card.jsx";
 import Invite from "./Invite.jsx";
 import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
-import { getMe, getMember } from "../../service/api.js";
+import {editProfile, getMe, getMember} from "../../service/api.js";
 
 function Profile() {
     const [user, setUser] = useState(null);
@@ -33,6 +33,10 @@ function Profile() {
         setFirstname(user?.first_name || '');
         setLastname(user?.last_name || '');
         setUsername(user?.username || '');
+        setPassword('');
+        setNewPassword('');
+        setEmailNotifications(user?.gets_news || false);
+        setPublicCards(user?.collection_visible || false);
         setIsModalOpen(true);
     }
 
@@ -59,34 +63,55 @@ function Profile() {
             errors.push('Username must be no more than 20 characters long');
         }
 
-        if (!firstname) {
-            errors.push('First name is required');
-        } else if (firstname.length <= 2) {
-            errors.push('First name must be at least 2 characters long');
-        } else if (firstname.length >= 50) {
-            errors.push('First name must be no more than 50 characters long');
+        if (firstname) {
+           if (firstname.length <= 2) {
+                errors.push('First name must be at least 2 characters long');
+           } else if (firstname.length >= 50) {
+                errors.push('First name must be no more than 50 characters long');
+           }
         }
 
-        if (!lastname) {
-            errors.push('Last name is required');
-        } else if (lastname.length <= 2) {
-            errors.push('Last name must be at least 2 characters long');
-        } else if (lastname.length >= 50) {
-            errors.push('Last name must be no more than 50 characters long');
+        if (lastname) {
+            if (lastname.length <= 2) {
+                errors.push('Last name must be at least 2 characters long');
+            } else if (lastname.length >= 50) {
+                errors.push('Last name must be no more than 50 characters long');
+            }
         }
 
+        if (newPassword && !passwordRegex.test(newPassword)) {
+            errors.push('New password must be 8-20 characters long, include at least one uppercase letter, one lowercase letter, one number, and one special character');
+        }
+
+        if (newPassword && !password) {
+            errors.push('Old password is required to set a new password');
+        }
 
         if (errors.length > 0) {
             setFormError(errors.map(err => `• ${err}`).join('\n'));
             return;
         }
-        setSuccess(true);
 
-        setTimeout(() => {
-            setSuccess(false);
-        }, 3000);
+        editProfile({
+            first_name: firstname,
+            last_name: lastname,
+            username: username,
+            oldPassword: password,
+            password: newPassword,
+            email: user?.email,
+            gets_news: emailNotifications,
+            collection_visible: publicCards
+        })
+            .then((response) => {
+                setSuccess(true);
 
-        console.log('Saving changes:', { firstname, lastname, username, password, newPassword, emailNotifications, publicCards });
+                setTimeout(() => {
+                    setSuccess(false);
+                }, 3000);
+            })
+            .catch((error) => {
+                setFormError('Error: ' + error.message);
+            });
     }
 
     useEffect(() => {

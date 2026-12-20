@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Button } from '../ui';
 import './Navbar.css';
+import {logout} from '../../service/api.js';
 
 function Navbar() {
   const navigate = useNavigate();
@@ -10,7 +11,7 @@ function Navbar() {
     isActive ? 'navbar__link navbar__link--active' : 'navbar__link';
 
   const handleLogout = () => {
-    document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    logout();
     navigate('/authorization/code', { replace: true });
   };
 

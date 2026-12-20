@@ -40,6 +40,16 @@ class ExpeditionListView(APIView):
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+class GetExpeditionDetailView(APIView):
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get(self, request, pk):
+        expedition = get_object_or_404(Expedition, pk=pk)
+        serializer = ExpeditionSerializer(
+            expedition, context={"request": request}
+        )
+        return Response(serializer.data)
+
 
 class JoinExpeditionView(APIView):
     permission_classes = [IsAuthenticated]
