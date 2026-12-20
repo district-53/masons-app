@@ -51,7 +51,7 @@ Requires login and X-CSRFToken.
 
 GET /api/auth/me/
 Requires login.
-200: {"id": 1, "username": "string", "email": "string", "first_name": "string", "last_name": "string", "gets_news": true, "collection_visible": true}
+200: {"id": 1, "username": "string", "email": "string"}
 403: not logged in
 
 ## Member Profiles

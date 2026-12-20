@@ -11,7 +11,7 @@ class MemberSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Member
-        fields = ["id", "username", "email","first_name", "last_name", "gets_news", "collection_visible"]
+        fields = ["id", "username", "email"]
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, style={"input_type": "password"})
