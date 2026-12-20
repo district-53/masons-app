@@ -8,9 +8,7 @@ from rest_framework.response import Response
 from . import services
 from .models import Invite, Member
 from .serializers import InviteCreateSerializer, InviteSerializer, MemberSerializer
-from .models import Invite
 from notifications.email import EmailNotSent
-from .serializers import InviteCreateSerializer, InviteSerializer
 
 
 @api_view(["POST"])
