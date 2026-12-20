@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import CollectionItem, TradeRequest, Card, CollectionItem
+from .models import TradeRequest, Card, CollectionItem
 from .serializers import TradeRequestCreateSerializer, TradeRequestSerializer, CardSerializer, CollectionItemSerializer
 
 from members.models import Member
