@@ -1,9 +1,15 @@
+import json
 import logging
+import urllib.error
+import urllib.request
 
+from django.conf import settings
 from django.template.loader import render_to_string
 
 logger = logging.getLogger(__name__)
 
+class EmailNotSent(Exception):
+    pass
 
 def render_email(template, context):
     folder = f"emails/{template}"
@@ -15,7 +21,22 @@ def render_email(template, context):
 
 
 def deliver(to, subject, html, text):
-    logger.warning("Email to %s: %s\n%s", to, subject, text)
+    if not settings.MAILER_URL:
+        logger.warning("Email to %s: %s\n%s", to, subject, text)
+        return
+
+    request = urllib.request.Request(
+        f"{settings.MAILER_URL}/send",
+        data=json.dumps({"to": to, "subject": subject, "html": html, "text": text}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10):
+            pass
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise EmailNotSent(f"The mailer did not send the email to {to}") from error
+
 
 
 def send_email(to, template, context):
