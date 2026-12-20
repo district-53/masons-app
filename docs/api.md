@@ -1,0 +1,122 @@
+# Internal API
+
+How the Django backend, React frontend, and mailer service work together
+
+## Auth and Access
+
+The frontend talks to Django using session cookies and CSRF protection.
+Users log in with email and password.
+Gate endpoints are public. Most other endpoints require an active session (IsAuthenticated), except GET /api/invites/<token>/ (requires a valid gate pass in the session or login).
+Emails are rendered and written to the backend log via notifications/email.py.
+
+## Health
+
+GET /api/health/
+Public.
+200: {"status": "ok"}
+503: {"status": "down", "database": "unreachable"}
+
+## Gate
+
+POST /api/gate/
+Public.
+Body: {"invite": "string", "password": "string"}
+200: {"passed": true} (sets gate pass in session)
+400: {"detail": "Wrong password."} (counts a failed attempt; 3 wrong attempts close the invite)
+404: {"detail": "This invite link is no longer valid."}
+
+## Auth
+
+GET /api/auth/csrf/
+Public. Sets the csrftoken cookie.
+200: {"detail": "ok"}
+
+POST /api/auth/register/
+Requires gate pass in session (or login). Creates the user and logs them in.
+Body: {"username": "string", "email": "string", "password": "string"}
+201: {"id": 1, "username": "string", "email": "string"}
+400: validation error (duplicate email/username, missing email, weak password)
+403: {"detail": "Enter the daily password first."}
+
+POST /api/auth/login/
+Public.
+Body: {"email": "string", "password": "string"}
+200: {"id": 1, "username": "string", "email": "string"}
+400: {"non_field_errors": ["Invalid credentials."]} or missing fields
+
+POST /api/auth/logout/
+Requires login and X-CSRFToken.
+204: no body
+403: not logged in or missing CSRF token
+
+GET /api/auth/me/
+Requires login.
+200: {"id": 1, "username": "string", "email": "string"}
+403: not logged in
+
+## Invites
+
+POST /api/invites/
+Requires login and X-CSRFToken. Creates an invite and replaces any unused invite for that email. The token is only sent in the email, not in the response.
+Body: {"email": "string"}
+201: {"email": "string", "expires_at": "ISO-8601"}
+400: invalid email or {"email": ["This person is already a member."]}
+403: not logged in
+
+GET /api/invites/<token>/
+Requires gate pass in session or login.
+200: {"email": "string", "expires_at": "ISO-8601"}
+403: {"detail": "Enter the daily password first."}
+404: token not found, expired, used, or locked after too many failed attempts
+
+## Expeditions
+
+GET /api/expeditions/
+Requires login.
+200: list of expeditions with id, leader, leader_username, title, description, kind, status, latitude, longitude, starts_at, ends_at, max_members, participants_count, joined, comments, created_at
+
+POST /api/expeditions/
+Requires login and X-CSRFToken. Creator is automatically added as a participant.
+Body: {"title": "string", "description": "string", "kind": "creature|phenomenon|artifact|place|other", "status": "open|finished|cancelled", "latitude": 48.16, "longitude": 24.5, "starts_at": "ISO-8601", "ends_at": "ISO-8601", "max_members": 5}
+201: created expedition object
+400: validation error
+401 / 403: not logged in
+
+POST /api/expeditions/<id>/join/
+Requires login and X-CSRFToken.
+Body: empty
+201: {"id": 1, "joined": true, "participants_count": 2, "message": "Successfully joined the expedition."}
+400: already joined, expedition is full, finished, or cancelled
+403: not logged in
+404: expedition not found
+
+POST /api/expeditions/<id>/leave/
+Requires login and X-CSRFToken.
+Body: empty
+200: {"id": 1, "joined": false, "participants_count": 1, "message": "Successfully left the expedition."}
+400: {"detail": "You are not a participant of this expedition."}
+403: not logged in
+404: expedition not found
+
+GET /api/expeditions/<id>/comments/
+Requires login.
+200: list of comments with id, author, author_username, text, created_at
+403: not logged in
+404: expedition not found
+
+POST /api/expeditions/<id>/comments/
+Requires login and X-CSRFToken. Any logged-in member can comment.
+Body: {"text": "string"}
+201: {"id": 1, "author": 1, "author_username": "string", "text": "string", "created_at": "ISO-8601"}
+400: validation error
+403: not logged in
+404: expedition not found
+
+## Emails / Notifications
+
+Templates currently in the backend:
+- invite (to new user, with link, daily password, invited_by, expires_at, time_zone)
+- expedition_new (to members with gets_news=True, excluding leader)
+- expedition_cancelled (to expedition participants, excluding leader)
+
+All emails are logged via notifications/email.py.

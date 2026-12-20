@@ -5,7 +5,7 @@ function Expedition({id, name, status}) {
     return (
         <li className="expedition-row">
             <Link
-                to={`/expeditions/${id}`}
+                to={`/expedition/${id}`}
                 className="expedition-link"
             >
                 {name}

@@ -1,0 +1,9 @@
+export { default as Home } from './Home/Home';
+export { default as Authorization } from './Authorization/Authorization';
+export { default as AuthorizationCode } from './Authorization/AuthorizationCode';
+export { default as Registration } from "./Authorization/Registration.jsx";
+export { default as MapPage } from './Map/MapPage';
+export { default as Profile } from './Profile/Profile';
+export { default as Expedition } from "./Expedition/Expedition.jsx";
+export { default as Cards } from "./Cards/Cards.jsx";
+export { default as NotFound } from "./NotFound/NotFound.jsx";
