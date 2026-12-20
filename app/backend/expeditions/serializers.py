@@ -1,6 +1,5 @@
 from rest_framework import serializers
 from .models import Comment, Expedition
-from members.models import Member
 
 
 class CommentSerializer(serializers.ModelSerializer):
