@@ -1,5 +1,6 @@
 from django.urls import path
-from . import views, CardListView, MemberCollectionView
+from . import views
+from .views import CardListView, MemberCollectionView
 
 urlpatterns = [
     path("trade/", views.create_trade),
