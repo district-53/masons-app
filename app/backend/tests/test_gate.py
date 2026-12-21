@@ -120,6 +120,11 @@ class GateTests(APITestCase):
 
         self.assertEqual(self.client.get(f"/api/invites/{self.invite.token}/").status_code, 200)
 
+    def test_member_is_not_a_guest(self):
+        self.client.force_authenticate(self.jon)
+
+        self.assertEqual(self.client.get(f"/api/invites/{self.invite.token}/").status_code, 403)
+
 
 class InviteEmailTests(TestCase):
     def test_email_has_the_gate_link_and_the_password(self):

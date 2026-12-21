@@ -4,7 +4,9 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.throttling import ScopedRateThrottle
 from gate.permissions import HasGatePass
+from gate.services import pass_invite_id
 
 from .serializers import LoginSerializer, MemberSerializer, RegisterSerializer
 
@@ -21,7 +23,7 @@ class RegisterView(APIView):
     permission_classes = [HasGatePass]
 
     def post(self, request):
-        s = RegisterSerializer(data=request.data)
+        s = RegisterSerializer(data=request.data, context={"invite_id": pass_invite_id(request.session)})
         s.is_valid(raise_exception=True)
         user = s.save()
         login(request, user)
@@ -30,6 +32,8 @@ class RegisterView(APIView):
 
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
 
     def post(self, request):
         s = LoginSerializer(data=request.data, context={"request": request})

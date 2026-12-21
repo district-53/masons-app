@@ -20,5 +20,5 @@ def gate(request):
         if not services.check_password(str(request.data.get("password", ""))):
             count_failed_attempt(invite)
             return Response({"detail": "Wrong password."}, status=status.HTTP_400_BAD_REQUEST)
-    services.give_pass(request.session)
+    services.give_pass(request.session, invite)
     return Response({"passed": True})
