@@ -64,3 +64,70 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError("Invalid credentials.")
         attrs["user"] = user
         return attrs
+
+class EditSerializer(serializers.ModelSerializer):
+    oldPassword = serializers.CharField(
+        write_only=True, required=False, allow_blank=True
+    )
+    password = serializers.CharField(
+        write_only=True, required=False, allow_blank=True
+    )
+
+    class Meta:
+        model = Member
+        fields = [
+            "username", "email", "first_name", "last_name",
+            "oldPassword", "password", "gets_news", "collection_visible",
+        ]
+        extra_kwargs = {"email": {"required": True, "allow_blank": False}}
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        if User.objects.filter(email__iexact=value).exclude(id=self.instance.id).exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return value
+
+    def validate(self, attrs):
+        old_password = attrs.get("oldPassword", "")
+        new_password = attrs.get("password", "")
+
+        if old_password and not new_password:
+            raise serializers.ValidationError({
+                "password": "Enter a new password."
+            })
+
+        if new_password:
+            if not old_password:
+                raise serializers.ValidationError({
+                    "oldPassword": "Enter your current password."
+                })
+            if not self.instance.check_password(old_password):
+                raise serializers.ValidationError({
+                    "oldPassword": "Current password is incorrect."
+                })
+
+            candidate = User(
+                username=attrs.get("username", self.instance.username),
+                email=attrs.get("email", self.instance.email),
+                first_name=attrs.get("first_name", self.instance.first_name),
+                last_name=attrs.get("last_name", self.instance.last_name),
+            )
+            try:
+                validate_password(new_password, user=candidate)
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError({
+                    "password": list(exc.messages)
+                }) from exc
+
+        return attrs
+
+    def update(self, instance, validated_data):
+        validated_data.pop("oldPassword", None)
+        new_password = validated_data.pop("password", "")
+
+        instance = super().update(instance, validated_data)
+        if new_password:
+            instance.set_password(new_password)
+            instance.save(update_fields=["password"])
+
+        return instance

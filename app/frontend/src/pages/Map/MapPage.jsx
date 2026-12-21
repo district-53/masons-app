@@ -172,8 +172,8 @@ function MapPage() {
                 starts_at: expeditionStartDate,
                 ends_at: expeditionEndDate,
                 max_members: expeditionParticipants,
-                latitude: customPin.lat,
-                longitude: customPin.lng,
+                latitude: Number(customPin.lat.toFixed(6)),
+                longitude: Number(customPin.lng.toFixed(6)),
             };
             const response = await createExpedition(expeditionData);
 

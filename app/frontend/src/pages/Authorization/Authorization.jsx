@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {Button, Card, Input } from '../../components/ui';
 import './Authorization.css';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import {login} from "../../service/api.js";
 
 function Authorization() {
     const [searchParams] = useSearchParams();
@@ -25,13 +26,6 @@ function Authorization() {
 
   document.title = "Authorize | Masons App";
 
-  const mockUsers = [
-        {
-            email: 'mail@gmail.com',
-            password: 'password',
-        }
-    ]
-
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -40,17 +34,14 @@ function Authorization() {
       return;
     }
 
-
-    const user = mockUsers.find((u) => u.email === email && u.password === password);
-    if (!user) {
-      setError('Invalid credentials. Please try again.');
-      return;
-    }
-
-    document.cookie = `token=mockAuthToken; path=/;`;
-    navigate('/profile', { replace: true });
-
-    setError('');
+    login(email, password)
+        .then(() => {
+            setError('');
+            navigate('/profile', { replace: true });
+        })
+        .catch((error) => {
+            setError('error: ' + error.message);
+        });
   };
 
   return (
