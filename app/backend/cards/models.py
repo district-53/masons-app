@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Q
 
 from expeditions.models import Expedition
 from members.models import Member
@@ -42,7 +43,11 @@ class TradeRequest(models.Model):
     class Meta:
         db_table = "trade_requests"
         constraints = [
-            models.UniqueConstraint(fields=["sender", "receiver"], name="uq_trade_request"),
+            models.UniqueConstraint(
+                fields=["sender", "receiver"],
+                condition=Q(accepted=None),
+                name="uq_trade_request",
+            ),
         ]
 
 class TradeItem(models.Model):

@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -32,7 +33,7 @@ def get_trade(request, trade_id):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_trades(request):
-    trades = TradeRequest.objects.filter(sender=request.user)
+    trades = TradeRequest.objects.filter(Q(sender=request.user) | Q(receiver=request.user))
     return Response(TradeRequestSerializer(trades, many=True).data, status=status.HTTP_200_OK)
 
 
