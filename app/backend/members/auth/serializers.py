@@ -3,7 +3,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from members.models import Member
+from members.models import Invite, Member
+from members.services import register_member
 
 User = get_user_model()
 
@@ -18,17 +19,14 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Member
-        fields = ["id", "username", "email", "password"]
-        extra_kwargs = {"email": {"required": True, "allow_blank": False}}
-
-    def validate_email(self, value):
-        value = value.strip().lower()
-        if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError("A user with this email already exists.")
-        return value
+        fields = ["id", "username", "password"]
 
     def validate(self, attrs):
-        candidate = User(username=attrs.get("username"), email=attrs.get("email"))
+        invite = Invite.objects.open().filter(pk=self.context["invite_id"]).first()
+        if invite is None:
+            raise serializers.ValidationError("This invite is no longer valid.")
+
+        candidate = User(username=attrs.get("username"), email=invite.email)
         try:
             validate_password(attrs["password"], user=candidate)
         except DjangoValidationError as exc:
@@ -36,7 +34,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
+        return register_member(self.context["invite_id"], **validated_data)
 
 class LoginSerializer(serializers.Serializer):
     """

@@ -23,6 +23,24 @@ What starts:
 - `migrate`: runs the database migrations once, then stops
 - `postgres`: the database, data is kept in the `pgdata` volume
 - `mailpit`: catches emails for testing
+- `mailer`: our Go service, sends the emails from the backend through SMTP
+
+
+## Demo data
+
+After the first start, add demo members, expeditions and cards, and an invite to `test@example.com`:
+
+```bash
+docker compose exec backend python manage.py seed
+```
+
+- Log in at http://localhost:8080/authorization as `owl@mason.org` / `Pass1234`
+  (also `pinguin@mason.org` and `crow@mason.org`, same password)
+- The invite email is in Mailpit: http://localhost:8025. Open its link in a private window to try the gate and registration.
+  Every run of `seed` sends a new invite, only the newest link works.
+
+These users have known passwords: local development only.
+
 
 ## Useful commands
 
@@ -30,7 +48,8 @@ What starts:
 docker compose ps                     # status, backends should be "healthy"
 docker compose logs -f backend        # logs of both backends
 docker compose logs migrate           # did the migrations work
-docker compose exec backend python manage.py createsuperuser
+docker compose exec backend python manage.py createsuperuser   # only for /admin/
+docker compose run --rm -v "${PWD}/app/backend/tests:/app/tests" backend python manage.py test   # run the tests
 docker compose down                   # stop, keep the data
 docker compose down -v                # stop and delete the database
 ```

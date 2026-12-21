@@ -11,8 +11,7 @@ function Navbar() {
     isActive ? 'navbar__link navbar__link--active' : 'navbar__link';
 
   const handleLogout = () => {
-    logout();
-    navigate('/authorization/code', { replace: true });
+    logout().finally(() => navigate('/authorization', { replace: true }));
   };
 
   return (

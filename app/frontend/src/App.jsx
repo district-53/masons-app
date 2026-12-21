@@ -22,7 +22,7 @@ function MainLayout() {
 
             })
             .catch((error) => {
-                navigate('/authorization/code', { replace: true });
+                navigate('/authorization', { replace: true });
             });
     }, []);
 

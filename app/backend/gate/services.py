@@ -9,6 +9,7 @@ from .models import DailyPassword
 
 
 SESSION_KEY = "gate_pass_until"
+INVITE_KEY = "gate_invite"
 PASSWORD_BYTES = 3
 
 def next_password_change():
@@ -37,10 +38,14 @@ def check_password(raw):
     return secrets.compare_digest(entered, current_password().value)
 
 
-def give_pass(session):
+def give_pass(session, invite):
     session[SESSION_KEY] = current_password().valid_until.isoformat()
+    session[INVITE_KEY] = invite.pk
 
 
 def has_pass(session):
     until = session.get(SESSION_KEY)
     return until is not None and datetime.fromisoformat(until) > timezone.now()
+
+def pass_invite_id(session):
+    return session.get(INVITE_KEY)

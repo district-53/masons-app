@@ -41,6 +41,10 @@ INVITE_MAX_GATE_ATTEMPTS = env.int("INVITE_MAX_GATE_ATTEMPTS", default=3)
 
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_THROTTLE_RATES": {
+        "login": env("LOGIN_RATE", default="5/min"),
+    },
+    "NUM_PROXIES": 1,
 }
 
 

@@ -115,10 +115,10 @@ class GateTests(APITestCase):
 
         self.assertEqual(response.status_code, 403)
 
-    def test_member_needs_no_pass(self):
+    def test_member_is_not_a_guest(self):
         self.client.force_authenticate(self.jon)
 
-        self.assertEqual(self.client.get(f"/api/invites/{self.invite.token}/").status_code, 200)
+        self.assertEqual(self.client.get(f"/api/invites/{self.invite.token}/").status_code, 403)
 
 
 class InviteEmailTests(TestCase):

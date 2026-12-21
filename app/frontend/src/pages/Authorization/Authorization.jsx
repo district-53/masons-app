@@ -1,28 +1,15 @@
 import React, { useState } from 'react';
 import {Button, Card, Input } from '../../components/ui';
 import './Authorization.css';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {login} from "../../service/api.js";
 
 function Authorization() {
-    const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  if (!searchParams.get('code')) {
-    return (<div className="auth-page">
-            <div className="auth-container">
-                <Card title={`No passcode provided`} marked>
-                    <p>Enter a valid invite code to proceed.</p>
-                    <Button type="submit" variant="primary" size="lg" className="auth-submit" onClick={() => navigate('/authorization/code')}>
-                        Enter Code
-                    </Button>
-                </Card>
-            </div>
-    </div>)
-  }
 
   document.title = "Authorize | Masons App";
 
@@ -40,7 +27,7 @@ function Authorization() {
             navigate('/profile', { replace: true });
         })
         .catch((error) => {
-            setError('error: ' + error.message);
+            setError(error.message);
         });
   };
 
