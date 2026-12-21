@@ -34,12 +34,18 @@ def check_invite(request, token):
     return Response(InviteSerializer(invite).data)
 
 @api_view(["GET"])
-@permission_classes([HasGatePass])
+@permission_classes([IsAuthenticated])
 def get_my_profile(request):
     return Response(MemberSerializer(request.user).data)
 
 @api_view(["GET"])
-@permission_classes([HasGatePass])
+@permission_classes([IsAuthenticated])
 def get_profile(request, member_id):
     member = get_object_or_404(Member, id=member_id)
-    return Response(MemberSerializer(member).data)
+    data = MemberSerializer(member).data
+    if member != request.user:
+        for field in ["email", "gets_news", "collection_visible"]:
+            data.pop(field)
+        if not member.collection_visible:
+            data["cards"] = []
+    return Response(data)

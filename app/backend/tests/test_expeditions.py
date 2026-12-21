@@ -5,7 +5,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from members.models import Member
-from .models import Comment, Expedition, Kind, Participant, Status
+from expeditions.models import Comment, Expedition, Kind, Participant, Status
 
 
 class ExpeditionTests(APITestCase):
@@ -39,6 +39,8 @@ class ExpeditionTests(APITestCase):
         self.comment_url = reverse("expedition-comment", args=[self.expedition.id])
 
     def test_list_expeditions(self):
+        self.assertEqual(self.client.get(self.list_url).status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(user=self.user)
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)

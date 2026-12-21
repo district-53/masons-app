@@ -1,6 +1,5 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -9,8 +8,6 @@ from .serializers import CommentSerializer, ExpeditionSerializer
 from cards.services import reward_expedition_participants
 
 class ExpeditionListView(APIView):
-    permission_classes = [IsAuthenticatedOrReadOnly]
-
     def get(self, request):
         expeditions = Expedition.objects.all().order_by("-created_at")
         serializer = ExpeditionSerializer(
@@ -19,11 +16,6 @@ class ExpeditionListView(APIView):
         return Response(serializer.data)
 
     def post(self, request):
-        if not request.user.is_authenticated:
-            return Response(
-                {"detail": "Authentication required."},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
         serializer = ExpeditionSerializer(
             data=request.data, context={"request": request}
         )
@@ -41,8 +33,6 @@ class ExpeditionListView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class GetExpeditionDetailView(APIView):
-    permission_classes = [IsAuthenticatedOrReadOnly]
-
     def get(self, request, pk):
         expedition = get_object_or_404(Expedition, pk=pk)
         serializer = ExpeditionSerializer(
@@ -52,8 +42,6 @@ class GetExpeditionDetailView(APIView):
 
 
 class JoinExpeditionView(APIView):
-    permission_classes = [IsAuthenticated]
-
     def post(self, request, pk):
         expedition = get_object_or_404(Expedition, pk=pk)
 
@@ -94,8 +82,6 @@ class JoinExpeditionView(APIView):
 
 
 class LeaveExpeditionView(APIView):
-    permission_classes = [IsAuthenticated]
-
     def post(self, request, pk):
         expedition = get_object_or_404(Expedition, pk=pk)
 
@@ -123,8 +109,6 @@ class LeaveExpeditionView(APIView):
 
 
 class ExpeditionCommentView(APIView):
-    permission_classes = [IsAuthenticated]
-
     def get(self, request, pk):
         expedition = get_object_or_404(Expedition, pk=pk)
         comments = expedition.comments.all().order_by("created_at")
@@ -140,8 +124,6 @@ class ExpeditionCommentView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class FinishExpeditionView(APIView):
-    permission_classes = [IsAuthenticated]
-
     def post(self, request, pk):
         expedition = get_object_or_404(Expedition, pk=pk)
 
