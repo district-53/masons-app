@@ -22,7 +22,7 @@ function MainLayout() {
 
             })
             .catch((error) => {
-                navigate('/authorization/code', { replace: true });
+                navigate('/authorization', { replace: true });
             });
     }, []);
 
@@ -49,7 +49,7 @@ function App() {
             <Route path="/cards" element={<Cards />} />
           </Route>
           <Route path="/authorization" element={<Authorization />} />
-          <Route path="/authorization/code" element={<AuthorizationCode />} />
+          <Route path="/authorization" element={<AuthorizationCode />} />
           <Route path="/invite/:token" element={<Registration />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

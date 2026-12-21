@@ -112,7 +112,7 @@ class RegisterTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(User.objects.filter(username="ivan").exists())
-    
+
     def test_register_rejects_duplicate_username(self):
         make_user(email="other@example.com")
         self.pass_gate()

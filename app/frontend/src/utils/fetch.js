@@ -36,7 +36,15 @@ async function fetchFromApi(origin, endpoint, options = {}) {
     });
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      const data = await response.json().catch(() => ({}));
+      const message = data.detail || Object.values(data).flat()[0] || `HTTP error! status: ${response.status}`;
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
+    }
+
+    if (response.status === 204) {
+      return null;
     }
 
     return await response.json();

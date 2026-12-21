@@ -98,6 +98,20 @@ function createInvite(email) {
     });
 }
 
+function checkInvite(token) {
+    return fetchFromApi(API_BASE_URL, `invites/${token}/`);
+}
+
+function register(username, password) {
+    return fetchFromApi(API_BASE_URL, 'auth/register/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+    });
+}
+
 // Members
 
 function getMe() {
@@ -129,5 +143,5 @@ export {
 
     getCardsCatalogue,
 
-    createInvite
+    createInvite, checkInvite, register
 };
