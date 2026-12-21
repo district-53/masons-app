@@ -7,6 +7,8 @@ from django.utils import timezone
 from cards.models import Card, CollectionItem, Rarity
 from expeditions.models import Expedition, Kind, Status
 from members.models import Member
+from members.services import create_invite
+from notifications.email import EmailNotSent
 
 
 class Command(BaseCommand):
@@ -215,3 +217,8 @@ class Command(BaseCommand):
                 member=m3,
                 defaults={"card": card3},
             )
+            if not Member.objects.filter(email="test@example.com").exists():
+                try:
+                    create_invite("test@example.com", m1)
+                except EmailNotSent:
+                    self.stderr.write("The mailer did not answer: run 'python manage.py seed' again.")

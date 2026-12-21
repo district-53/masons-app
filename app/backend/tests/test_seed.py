@@ -3,7 +3,7 @@ from django.test import TestCase
 
 from cards.models import Card, CollectionItem
 from expeditions.models import Expedition
-from members.models import Member
+from members.models import Invite, Member
 
 
 class SeedTest(TestCase):
@@ -19,3 +19,4 @@ class SeedTest(TestCase):
         self.assertEqual(Expedition.objects.count(), 7)
         self.assertEqual(Card.objects.count(), 3)
         self.assertEqual(CollectionItem.objects.count(), 7)
+        self.assertTrue(Invite.objects.open().filter(email="test@example.com").exists())
