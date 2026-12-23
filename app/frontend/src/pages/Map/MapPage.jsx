@@ -4,11 +4,11 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './MapPage.css';
 import { Card, Alert } from '../../components/ui';
-import { getExpeditions, createExpedition } from "../../service/api.js";
+import { getExpeditions, createExpedition, getFindingList, createFinding, deleteFinding } from "../../service/api.js";
 import Loader from "../../components/Loader/Loader.jsx";
-import {Button, Input, Modal} from "../../components/ui/index.js";
-import {NavLink} from "react-router-dom";
-import { CUSTOM_PIN_ICON, getPinIcon, TYPE_STYLES } from '../../config/mapConfig.js';
+import {Button, Checkbox, Input, Modal} from "../../components/ui/index.js";
+import {NavLink, useSearchParams} from "react-router-dom";
+import { CUSTOM_PIN_ICON, FINDING_TYPE_STYLES, FINDING_TYPES, getFindingPinIcon, getPinIcon, TYPE_STYLES } from '../../config/mapConfig.js';
 
 const DEFAULT_CENTER = [20, 0];
 
@@ -21,7 +21,7 @@ function MapClickHandler({ onSelect }) {
     return null;
 }
 
-function CustomPinMarker({ position, onCreate, onRemove }) {
+function CustomPinMarker({ position, onCreateExpedition, onCreateFinding, onRemove }) {
     const markerRef = useRef(null);
 
     useEffect(() => {
@@ -44,10 +44,21 @@ function CustomPinMarker({ position, onCreate, onRemove }) {
                             onClick={(e) => {
                                 e.stopPropagation();
                                 L.DomEvent.stopPropagation(e);
-                                onCreate(position);
+                                onCreateExpedition(position);
                             }}
                         >
                             Create expedition
+                        </button>
+                        <button
+                            type="button"
+                            className="map-popup__btn map-popup__btn--primary"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                L.DomEvent.stopPropagation(e);
+                                onCreateFinding(position);
+                            }}
+                        >
+                            Create finding
                         </button>
                         <button
                             type="button"
@@ -68,15 +79,22 @@ function CustomPinMarker({ position, onCreate, onRemove }) {
 }
 
 function MapPage() {
+    const [params, setParams] = useSearchParams();
+
     const [expeditions, setExpeditions] = useState([]);
+    const [findings, setFindings] = useState([]);
 
     const [selected, setSelected] = useState(null);
     const [customPin, setCustomPin] = useState(null);
 
     const [typeFilter, setTypeFilter] = useState('ALL');
     const [dateFilter, setDateFilter] = useState('');
+    const [expeditionFilter, setExpeditionFilter] = useState(true);
+    const [findingFilter, setFindingFilter] = useState(true);
 
-    const [showModal, setShowModal] = useState(false);
+    const [showExpeditionModal, setShowExpeditionModal] = useState(false);
+    const [showFindingModal, setShowFindingModal] = useState(false);
+    const [showDeleteFindingModal, setShowDeleteFindingModal] = useState(false);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -88,6 +106,11 @@ function MapPage() {
     const [expeditionEndDate, setExpeditionEndDate] = useState('');
     const [expeditionParticipants, setExpeditionParticipants] = useState(0);
 
+    const [findingTitle, setFindingTitle] = useState('');
+    const [findingDescription, setFindingDescription] = useState('');
+    const [findingType, setFindingType] = useState('unknown');
+    const [findingFoundAt, setFindingFoundAt] = useState('');
+
     const [formError, setFormError] = useState(null);
     const [successMessage, setSuccessMessage] = useState(null);
 
@@ -97,16 +120,39 @@ function MapPage() {
                 setExpeditions(Array.isArray(data) ? data : data?.results || []);
             })
             .catch(() => {
-                setError("Failed to load expeditions. Please try again later.");
+                setError("Failed to load map data. Please try again later.");
             })
             .finally(() => {
                 setLoading(false);
             });
     }, []);
 
+    useEffect(() => {
+        getFindingList()
+            .then((data) => {
+                setFindings(Array.isArray(data) ? data : data?.results || []);
+            })
+            .catch(() => {
+                setError("Failed to load findings. Please try again later.");
+            })
+            .finally(() => {
+                setLoading(false);
+            });
+    }, []);
+
+    useEffect(() => {
+        const queryFinding = params.get('select');
+        if (!queryFinding) return;
+
+        const found = findings.find((finding) => String(finding.id) === queryFinding);
+        if (found) {
+            setSelected({ ...found, _isFinding: true });
+        }
+    }, [findings, params]);
+
     if (loading) {
         return (
-            <Loader msg={"Loading expeditions..."}/>
+            <Loader msg={"Loading map data..."}/>
         );
     }
 
@@ -114,6 +160,14 @@ function MapPage() {
         return (
             <Alert msg={error} type="warning" />
         );
+    }
+
+    function clearSelectParam() {
+        if (params.has('select')) {
+            const next = new URLSearchParams(params);
+            next.delete('select');
+            setParams(next);
+        }
     }
 
     async function handleCreateExpedition(event) {
@@ -191,7 +245,7 @@ function MapPage() {
                 ...createdData,
             };
 
-            setShowModal(false);
+            setShowExpeditionModal(false);
             setSuccessMessage('Expedition created successfully.');
             setTimeout(() => setSuccessMessage(null), 5000);
             setCustomPin(null);
@@ -202,19 +256,113 @@ function MapPage() {
         }
     }
 
-    const types = ['ALL', ...new Set(expeditions.map((e) => e.kind).filter(Boolean))];
+    async function handleCreateFinding(event) {
+        event.preventDefault();
+        setFormError('');
+        setSuccessMessage(null);
+        const errors = [];
 
-    const filtered = expeditions.filter((item) => {
-        if (typeFilter !== 'ALL' && item.kind !== typeFilter) return false;
-        if (dateFilter && item.starts_at?.slice(0, 10) !== dateFilter) return false;
-        return true;
-    });
+        if (!findingTitle.trim()) {
+            errors.push("Title is required.");
+        } else if (findingTitle.length > 100) {
+            errors.push("Title must be 100 characters or fewer.");
+        }
+
+        if (!findingFoundAt) {
+            errors.push("Found date and time is required.");
+        }
+
+        if (!customPin) {
+            errors.push("Please select a location on the map.");
+        }
+
+        if (errors.length > 0) {
+            setFormError(errors.map(err => `• ${err}`).join('\n'));
+            return;
+        }
+
+        try {
+            const findingData = {
+                title: findingTitle.trim(),
+                description: findingDescription.trim(),
+                type: findingType,
+                latitude: Number(customPin.lat.toFixed(6)),
+                longitude: Number(customPin.lng.toFixed(6)),
+                found_at: findingFoundAt,
+            };
+            const response = await createFinding(findingData);
+
+            if (response?.ok === false) {
+                throw new Error('Finding creation failed.');
+            }
+
+            const createdData = typeof response?.json === 'function'
+                ? await response.json()
+                : response;
+            const createdFinding = {
+                ...findingData,
+                ...createdData,
+            };
+
+            setShowFindingModal(false);
+            setFindingTitle('');
+            setFindingDescription('');
+            setFindingType('unknown');
+            setFindingFoundAt('');
+            setSuccessMessage('Finding created successfully.');
+            setTimeout(() => setSuccessMessage(null), 5000);
+            setCustomPin(null);
+            setFindings((prev) => [...prev, createdFinding]);
+            setSelected({ ...createdFinding, _isFinding: true });
+        } catch {
+            setFormError('Failed to create finding. Please try again.');
+        }
+    }
+
+    async function handleDeleteFinding(findingId) {
+        try {
+            const response = await deleteFinding(findingId);
+            if (response?.ok === false) {
+                throw new Error('Finding deletion failed.');
+            }
+            setFindings((prev) => prev.filter((f) => f.id !== findingId));
+            setSelected(null);
+            setShowDeleteFindingModal(false);
+        } catch {
+            setError('Failed to delete finding. Please try again.');
+        }
+    }
+
+    const expeditionKinds = expeditionFilter
+        ? expeditions.map((e) => e.kind).filter(Boolean)
+        : [];
+    const findingTypes = findingFilter
+        ? findings.map((f) => f.type).filter(Boolean)
+        : [];
+
+    const types = ['ALL', ...new Set([...expeditionKinds, ...findingTypes])];
+
+    const filteredExpeditions = !expeditionFilter
+        ? []
+        : expeditions.filter((item) => {
+            if (typeFilter !== 'ALL' && item.kind !== typeFilter) return false;
+            if (dateFilter && item.starts_at?.slice(0, 10) !== dateFilter) return false;
+            return true;
+        });
+
+    const filteredFindings = !findingFilter
+        ? []
+        : findings.filter((item) => {
+            if (typeFilter !== 'ALL' && item.type !== typeFilter) return false;
+            if (dateFilter && item.found_at?.slice(0, 10) !== dateFilter) return false;
+            return true;
+        });
 
     return (
         <div className="map-page">
             <Modal title={"Create Expedition"}
-                   isOpen={showModal}
-                   onClose={() => setShowModal(false)}
+                   isOpen={showExpeditionModal}
+                   onClose={() => setShowExpeditionModal(false)}
 
             >
                 <form className="map-modal-form" onSubmit={handleCreateExpedition}>
@@ -296,7 +444,7 @@ function MapPage() {
                         <Button
                             type={"button"}
                             variant={"secondary"}
-                            onClick={() => setShowModal(false)}
+                            onClick={() => setShowExpeditionModal(false)}
                         >
                             Cancel
                         </Button>
@@ -304,6 +452,91 @@ function MapPage() {
                     </div>
                 </form>
             </Modal>
+
+
+            <Modal title={"Create Finding"}
+                   isOpen={showFindingModal}
+                   onClose={() => setShowFindingModal(false)}
+
+            >
+                <form className="map-modal-form" onSubmit={handleCreateFinding}>
+                    {customPin && (
+                        <div className="map-modal-form__coords">
+                            <span>Selected location</span>
+                            <code>
+                                {customPin.lat.toFixed(4)}, {customPin.lng.toFixed(4)}
+                            </code>
+                        </div>
+                    )}
+
+                    <Input
+                        id={"finding-title"}
+                        label={"Finding title"}
+                        placeholder={"Ancient brass compass"}
+                        maxLength={100}
+                        value={findingTitle}
+                        onChange={(e) => setFindingTitle(e.target.value)}
+                    />
+
+                    <Input
+                        id={"finding-description"}
+                        label={"Finding description (optional)"}
+                        placeholder={"Describe where and how it was discovered"}
+                        value={findingDescription}
+                        onChange={(e) => setFindingDescription(e.target.value)}
+                    />
+
+                    <div className="ui-field">
+                        <label className="ui-field__label" htmlFor="finding-type">
+                            Finding type
+                        </label>
+                        <select
+                            id="finding-type"
+                            className="ui-field__input"
+                            value={findingType}
+                            onChange={(e) => setFindingType(e.target.value)}
+                        >
+                            {FINDING_TYPES.map(({ value, label }) => (
+                                <option key={value} value={value}>{label}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <Input
+                        id={"finding-found-at"}
+                        type={"datetime-local"}
+                        label={"Found at"}
+                        value={findingFoundAt}
+                        onChange={(e) => setFindingFoundAt(e.target.value)}
+                    />
+
+                    {formError ? (
+                        <div className="map-modal-form__error">
+                            <Alert msg={formError} type="warning" />
+                        </div>
+                    ) : null}
+
+                    <div className="map-modal-form__actions">
+                        <Button
+                            type={"button"}
+                            variant={"secondary"}
+                            onClick={() => setShowFindingModal(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type={"submit"} size={"lg"}>Create Finding</Button>
+                    </div>
+                </form>
+            </Modal>
+
+            <Modal title={"Delete Finding"}
+                   isOpen={showDeleteFindingModal}
+                   onClose={() => setShowDeleteFindingModal(false)}
+            >
+                <h4>Are you sure you want to delete this finding?</h4>
+                <Button onClick={() => handleDeleteFinding(selected?.id)}>Delete</Button>
+            </Modal>
+
             <div className="map-page__header">
                 <h1>Map</h1>
                 <div className="map-page__filters">
@@ -314,7 +547,9 @@ function MapPage() {
                     >
                         {types.map((t) => (
                             <option key={t} value={t}>
-                                {t === 'ALL' ? 'All types' : (TYPE_STYLES[t]?.label || t)}
+                                {t === 'ALL'
+                                    ? 'All types'
+                                    : (TYPE_STYLES[t]?.label || FINDING_TYPE_STYLES[t]?.label || t)}
                             </option>
                         ))}
                     </select>
@@ -324,6 +559,18 @@ function MapPage() {
                         className="map-filter"
                         value={dateFilter}
                         onChange={(e) => setDateFilter(e.target.value)}
+                    />
+
+                    <Checkbox
+                        label={"Show Expeditions"}
+                        checked={expeditionFilter}
+                        onChange={() => setExpeditionFilter(!expeditionFilter)}
+                    />
+
+                    <Checkbox
+                        label={"Show Findings"}
+                        checked={findingFilter}
+                        onChange={() => setFindingFilter(!findingFilter)}
                     />
                 </div>
             </div>
@@ -345,10 +592,11 @@ function MapPage() {
                             <MapClickHandler
                                 onSelect={(latlng) => {
                                     setSelected(null);
+                                    clearSelectParam();
                                     setCustomPin(latlng);
                                 }}
                             />
-                            {filtered.map((item, index) => {
+                            {filteredExpeditions.map((item, index) => {
                                 const latitude = Number(item.latitude);
                                 const longitude = Number(item.longitude);
                                 if (
@@ -370,7 +618,41 @@ function MapPage() {
                                         eventHandlers={{
                                             click: () => {
                                                 setCustomPin(null);
+                                                clearSelectParam();
                                                 setSelected(item);
+                                            },
+                                        }}
+                                    />
+                                );
+                            })}
+                            {filteredFindings.map((item, index) => {
+                                const latitude = Number(item.latitude);
+                                const longitude = Number(item.longitude);
+                                if (
+                                    !Number.isFinite(latitude) ||
+                                    !Number.isFinite(longitude) ||
+                                    latitude < -90 ||
+                                    latitude > 90 ||
+                                    longitude < -180 ||
+                                    longitude > 180
+                                ) {
+                                    return null;
+                                }
+
+                                return (
+                                    <Marker
+                                        key={`finding-${item.id ?? index}`}
+                                        position={[latitude, longitude]}
+                                        icon={getFindingPinIcon(item.type)}
+                                        eventHandlers={{
+                                            click: () => {
+                                                setCustomPin(null);
+                                                setSelected({ ...item, _isFinding: true });
+                                                if (item.id != null) {
+                                                    const next = new URLSearchParams(params);
+                                                    next.set('select', String(item.id));
+                                                    setParams(next);
+                                                }
                                             },
                                         }}
                                     />
@@ -379,11 +661,18 @@ function MapPage() {
                             {customPin && (
                                 <CustomPinMarker
                                     position={customPin}
-                                    onCreate={(latlng) => {
-                                                        setFormError(null);
-                                                        setSuccessMessage(null);
-                                                        setShowModal(true);
-                                                    }}
+                                    onCreateExpedition={() => {
+                                        setFormError(null);
+                                        setSuccessMessage(null);
+                                        setShowFindingModal(false);
+                                        setShowExpeditionModal(true);
+                                    }}
+                                    onCreateFinding={() => {
+                                        setFormError(null);
+                                        setSuccessMessage(null);
+                                        setShowExpeditionModal(false);
+                                        setShowFindingModal(true);
+                                    }}
                                     onRemove={() => setCustomPin(null)}
                                 />
                             )}
@@ -395,14 +684,23 @@ function MapPage() {
                             <div className="map-sidebar__top">
                                 <span
                                     className="map-sidebar__badge"
-                                    style={{ borderColor: TYPE_STYLES[selected.kind]?.color || '#9ca3af' }}
+                                    style={{
+                                        borderColor: selected._isFinding
+                                            ? (FINDING_TYPE_STYLES[selected.type]?.color || '#9ca3af')
+                                            : (TYPE_STYLES[selected.kind]?.color || '#9ca3af'),
+                                    }}
                                 >
-                                    {TYPE_STYLES[selected.kind]?.label || selected.kind}
+                                    {selected._isFinding
+                                        ? (FINDING_TYPE_STYLES[selected.type]?.label || selected.type)
+                                        : (TYPE_STYLES[selected.kind]?.label || selected.kind)}
                                 </span>
                                 <button
                                     type="button"
                                     className="map-sidebar__close"
-                                    onClick={() => setSelected(null)}
+                                    onClick={() => {
+                                        setSelected(null);
+                                        clearSelectParam();
+                                    }}
                                 >
                                     ×
                                 </button>
@@ -410,14 +708,32 @@ function MapPage() {
                             <h2 className="map-sidebar__title">{selected.title}</h2>
                             <p className="map-sidebar__desc">{selected.description}</p>
                             <div className="map-sidebar__meta">
-                                <div><span>Status:</span> {selected.status}</div>
-                                <div><span>Date:</span> {selected.starts_at?.slice(0, 10) || '—'}</div>
+                                {!selected._isFinding && (
+                                    <div><span>Status:</span> {selected.status}</div>
+                                )}
+                                <div>
+                                    <span>{selected._isFinding ? 'Found:' : 'Date:'}</span>{' '}
+                                    {(selected._isFinding ? selected.found_at : selected.starts_at)?.slice(0, 10) || '—'}
+                                </div>
                                 <div>
                                     <span>Coords:</span> {Number(selected.latitude).toFixed(3)}, {Number(selected.longitude).toFixed(3)}
                                 </div>
-                                <NavLink to={"/expedition/" + selected.id} className="map-sidebar__link">
-                                    <Button variant="primary">View Expedition</Button>
-                                </NavLink>
+                                {selected._isFinding && (
+                                    <div>
+                                        <span>Founder:</span>{' '}
+                                        <NavLink to={"/profile/" + selected.founder} className="map-sidebar__link">
+                                            {selected.founder_username}
+                                        </NavLink>
+                                    </div>
+                                )}
+                                {!selected._isFinding && (
+                                    <NavLink to={"/expedition/" + selected.id} className="map-sidebar__link">
+                                        <Button variant="primary">View Expedition</Button>
+                                    </NavLink>
+                                )}
+                                {selected._isFinding && (
+                                    <Button onClick={() => setShowDeleteFindingModal(true)} variant="primary">Delete Finding</Button>
+                                )}
                             </div>
                         </aside>
                     )}

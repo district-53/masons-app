@@ -117,19 +117,29 @@ function Profile() {
     useEffect(() => {
         const userId = params.id;
         let isCurrentRequest = true;
-        const request = userId ? getMember(userId) : getMe();
 
-        setCurrentUser(!userId);
         setLoading(true);
         setPageError(null);
         setUser(null);
+        setCurrentUser(false);
+
+        const request = userId
+            ? Promise.all([getMember(userId), getMe().catch(() => null)])
+                .then(([member, me]) => {
+                    if (!isCurrentRequest) return;
+                    setUser(member);
+                    setCurrentUser(
+                        me?.id != null && member?.id != null && String(me.id) === String(member.id)
+                    );
+                })
+            : getMe()
+                .then((me) => {
+                    if (!isCurrentRequest) return;
+                    setUser(me);
+                    setCurrentUser(true);
+                });
 
         request
-            .then((member) => {
-                if (isCurrentRequest) {
-                    setUser(member);
-                }
-            })
             .catch(() => {
                 if (isCurrentRequest) {
                     setPageError('Failed to load profile. Please try again later.');
