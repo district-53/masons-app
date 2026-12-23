@@ -141,14 +141,18 @@ function MapPage() {
     }, []);
 
     useEffect(() => {
-        const queryFinding = params.get('select');
-        if (!queryFinding) return;
+        const queryId = params.get('id');
+        const queryType = params.get('type');
+        if (!queryId || (queryType !== 'expedition' && queryType !== 'finding')) return;
 
-        const found = findings.find((finding) => String(finding.id) === queryFinding);
+        const found = queryType === 'expedition'
+            ? expeditions.find((expedition) => String(expedition.id) === queryId)
+            : findings.find((finding) => String(finding.id) === queryId);
+
         if (found) {
-            setSelected({ ...found, _isFinding: true });
+            setSelected({ ...found, _isFinding: queryType === 'finding' });
         }
-    }, [findings, params]);
+    }, [expeditions, findings, params]);
 
     if (loading) {
         return (
@@ -163,11 +167,20 @@ function MapPage() {
     }
 
     function clearSelectParam() {
-        if (params.has('select')) {
+        if (params.has('id') || params.has('type')) {
             const next = new URLSearchParams(params);
-            next.delete('select');
+            next.delete('id');
+            next.delete('type');
             setParams(next);
         }
+    }
+
+    function setSelectParam(id, type) {
+        if (id == null) return;
+        const next = new URLSearchParams(params);
+        next.set('id', String(id));
+        next.set('type', type);
+        setParams(next);
     }
 
     async function handleCreateExpedition(event) {
@@ -618,8 +631,8 @@ function MapPage() {
                                         eventHandlers={{
                                             click: () => {
                                                 setCustomPin(null);
-                                                clearSelectParam();
                                                 setSelected(item);
+                                                setSelectParam(item.id, 'expedition');
                                             },
                                         }}
                                     />
@@ -648,11 +661,7 @@ function MapPage() {
                                             click: () => {
                                                 setCustomPin(null);
                                                 setSelected({ ...item, _isFinding: true });
-                                                if (item.id != null) {
-                                                    const next = new URLSearchParams(params);
-                                                    next.set('select', String(item.id));
-                                                    setParams(next);
-                                                }
+                                                setSelectParam(item.id, 'finding');
                                             },
                                         }}
                                     />
