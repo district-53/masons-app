@@ -37,6 +37,7 @@ class ExpeditionTests(APITestCase):
         self.join_url = reverse("expedition-join", args=[self.expedition.id])
         self.leave_url = reverse("expedition-leave", args=[self.expedition.id])
         self.comment_url = reverse("expedition-comment", args=[self.expedition.id])
+        self.cancel_url = reverse("expedition-cancel", args=[self.expedition.id])
 
     def test_list_expeditions(self):
         self.assertEqual(self.client.get(self.list_url).status_code, status.HTTP_403_FORBIDDEN)
@@ -94,3 +95,25 @@ class ExpeditionTests(APITestCase):
         get_response = self.client.get(self.comment_url)
         self.assertEqual(get_response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(get_response.data), 1)
+
+    def test_full_status_on_join_and_reopen_on_leave(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post(self.join_url)
+        self.assertEqual(response.data["status"], Status.FULL)
+
+        response = self.client.post(self.leave_url)
+        self.assertEqual(response.data["status"], Status.OPEN)
+
+    def test_leader_cannot_leave_expedition(self):
+        self.client.force_authenticate(user=self.leader)
+        response = self.client.post(self.leave_url)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_cancel_expedition(self):
+        self.client.force_authenticate(user=self.user)
+        self.assertEqual(self.client.post(self.cancel_url).status_code, status.HTTP_403_FORBIDDEN)
+
+        self.client.force_authenticate(user=self.leader)
+        response = self.client.post(self.cancel_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["status"], Status.CANCELLED)

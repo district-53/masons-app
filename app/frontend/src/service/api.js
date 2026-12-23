@@ -44,12 +44,12 @@ function getExpeditions() {
 }
 
 function getExpedition(id) {
-    return fetchFromApi(API_BASE_URL, `expeditions/${id}`, {
-        method: 'get',
+    return fetchFromApi(API_BASE_URL, `expeditions/${id}/`, {
+        method: 'GET',
         headers: {
             'Content-Type': 'application/json'
         }
-    })
+    });
 }
 
 function createExpedition(expeditionData) {
@@ -59,7 +59,7 @@ function createExpedition(expeditionData) {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify(expeditionData)
-    })
+    });
 }
 
 function joinExpedition(expeditionId) {
@@ -74,13 +74,19 @@ function leaveExpedition(expeditionId) {
     });
 }
 
-function commentOnExpedition(expeditionId, comment) {
-    return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/comments`, {
+function cancelExpedition(expeditionId) {
+    return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/cancel/`, {
+        method: 'POST'
+    });
+}
+
+function commentOnExpedition(expeditionId, text) {
+    return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/comments/`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ comment })
+        body: JSON.stringify({ text })
     });
 }
 
@@ -129,7 +135,7 @@ function getMember(memberId) {
 // Cards
 
 function getCardsCatalogue() {
-    return fetchFromApi(API_BASE_URL, 'cards')
+    return fetchFromApi(API_BASE_URL, 'cards');
 }
 
 
@@ -137,7 +143,7 @@ export {
     login, logout, editProfile,
 
     getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition,
-    commentOnExpedition,
+    cancelExpedition, commentOnExpedition,
 
     getMember, getMe,
 
