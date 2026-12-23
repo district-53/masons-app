@@ -120,7 +120,7 @@ class LeaveExpeditionView(APIView):
                 {"detail": "The leader cannot leave their own expedition."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        
+
         if expedition.status not in [Status.OPEN, Status.FULL]:
             return Response(
                 {"detail": f"Cannot leave a {expedition.status} expedition."},
