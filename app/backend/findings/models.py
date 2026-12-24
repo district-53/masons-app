@@ -6,7 +6,7 @@ from members.models import Member
 class Type(models.TextChoices):
     RELIC = "relic"
     DOCUMENT = "document"
-    SPECIMENT = "speciment"
+    SPECIMEN = "specimen"
     DEVICE = "device"
     UNKNOWN = "unknown"
 

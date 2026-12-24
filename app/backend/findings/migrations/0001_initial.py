@@ -21,7 +21,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('title', models.CharField(max_length=100)),
                 ('description', models.TextField(blank=True)),
-                ('type', models.CharField(choices=[('relic', 'Relic'), ('document', 'Document'), ('speciment', 'Speciment'), ('device', 'Device'), ('unknown', 'Unknown')], default='unknown', max_length=16)),
+                ('type', models.CharField(choices=[('relic', 'Relic'), ('document', 'Document'), ('specimen', 'Specimen'), ('device', 'Device'), ('unknown', 'Unknown')], default='unknown', max_length=16)),
                 ('latitude', models.DecimalField(decimal_places=6, max_digits=9, validators=[django.core.validators.MinValueValidator(-90), django.core.validators.MaxValueValidator(90)])),
                 ('longitude', models.DecimalField(decimal_places=6, max_digits=9, validators=[django.core.validators.MinValueValidator(-180), django.core.validators.MaxValueValidator(180)])),
                 ('found_at', models.DateTimeField()),

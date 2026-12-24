@@ -19,7 +19,7 @@ export const FINDING_TYPE_STYLES = {
 export const FINDING_TYPES = [
     { value: 'relic', label: 'Relic' },
     { value: 'document', label: 'Document' },
-    { value: 'speciment', label: 'Specimen' },
+    { value: 'specimen', label: 'Specimen' },
     { value: 'device', label: 'Device' },
     { value: 'unknown', label: 'Unknown' },
 ];
