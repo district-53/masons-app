@@ -1,0 +1,122 @@
+.game-card {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-parchment);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  perspective: 1000px;
+}
+
+/* both sides lie in the same place, so they always have the same size */
+.game-card__front,
+.game-card__back {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  backface-visibility: hidden;
+  transition: transform 0.5s, border-color var(--transition-fast);
+}
+
+.game-card__back {
+  padding: 18px 16px;
+  border-color: var(--border-brass);
+  transform: rotateY(180deg);
+}
+
+.game-card--flipped .game-card__front {
+  transform: rotateY(-180deg);
+}
+
+.game-card--flipped .game-card__back {
+  transform: rotateY(0);
+}
+
+.game-card:hover .game-card__front,
+.game-card:focus-visible .game-card__front {
+  border-color: var(--border-brass);
+}
+
+.game-card__picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background-color: var(--bg-obsidian);
+}
+
+.game-card__rarity {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border: 1px solid;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.game-card__name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.game-card__front .game-card__name,
+.game-card__type {
+  padding: 0 14px;
+}
+
+.game-card__type {
+  font-size: 12px;
+  color: var(--text-graphite);
+}
+
+.game-card__stats {
+  display: flex;
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.game-card__stat {
+  flex: 1;
+  padding: 10px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-graphite);
+}
+
+.game-card__stat + .game-card__stat {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.game-card__stat b {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--accent-brass);
+}
+
+.game-card__description {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--accent-brass);
+}
+
+.game-card__story {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+  line-height: 1.5;
+}

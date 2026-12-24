@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('cards', '0005_remove_traderequest_uq_trade_request_and_more'),
+        ("cards", "0007_card_story"),
     ]
 
     operations = [

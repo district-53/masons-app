@@ -6,7 +6,9 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from cards.models import Card, CollectionItem, Rarity
+from cards.card_list import CARDS
+from cards.models import Card, CollectionItem
+from cards.stories import STORIES
 from expeditions.models import Expedition, Kind, Status
 from members.models import Member
 from members.services import create_invite
@@ -180,45 +182,39 @@ class Command(BaseCommand):
             with urllib.request.urlopen(req, timeout=15) as resp:
                 card.picture.save(filename, ContentFile(resp.read()), save=True)
 
-        card1, _ = Card.objects.get_or_create(
-            name="Carpathian Yeti",
-            defaults={
-                "description": "Legendary mountain creature",
-                "rarity": Rarity.LEGENDARY,
-            },
-        )
-        save_picture(
-            card1,
-            
-            "https://upload.wikimedia.org/wikipedia/commons/3/3f/Abominable_Snowman.JPG",
-            "yeti.jpg",
-        )
+        SAMPLE_PICTURES = {
+            "Carpathian Yeti": (
+                "https://upload.wikimedia.org/wikipedia/commons/3/3f/Abominable_Snowman.JPG",
+                "yeti.jpg",
+            ),
+            "Waterfall Ghost": (
+                "https://upload.wikimedia.org/wikipedia/en/0/0d/Brown_lady.jpg",
+                "ghost.jpg",
+            ),
+            "Kitsune": (
+                "https://upload.wikimedia.org/wikipedia/commons/2/27/Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg",
+                "kitsune.jpg",
+            ),
+        }
 
-        card2, _ = Card.objects.get_or_create(
-            name="Waterfall Ghost",
-            defaults={
-                "description": "Rare valley spirit",
-                "rarity": Rarity.RARE,
-            },
-        )
-        save_picture(
-            card2,
-            "https://upload.wikimedia.org/wikipedia/en/0/0d/Brown_lady.jpg",
-            "ghost.jpg",
-        )
+        for name, type, rarity, attack, health, picture, description in CARDS:
+            card, _ = Card.objects.update_or_create(
+                name=name,
+                defaults={
+                    "type": type,
+                    "rarity": rarity,
+                    "attack": attack,
+                    "health": health,
+                    "description": description,
+                    "story": STORIES[name],
+                },
+            )
+            if name in SAMPLE_PICTURES:
+                save_picture(card, *SAMPLE_PICTURES[name])
 
-        card3, _ = Card.objects.get_or_create(
-            name="Kitsune",
-            defaults={
-                "description": "Japanese fox yokai",
-                "rarity": Rarity.RARE,
-            },
-        )
-        save_picture(
-            card3,
-            "https://upload.wikimedia.org/wikipedia/commons/2/27/Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg",
-            "kitsune.jpg",
-        )
+        card1 = Card.objects.get(name="Carpathian Yeti")
+        card2 = Card.objects.get(name="Waterfall Ghost")
+        card3 = Card.objects.get(name="Kitsune")
 
         CollectionItem.objects.get_or_create(
             expedition=e1,
