@@ -1,6 +1,8 @@
+import urllib.request
 from datetime import timedelta
 from decimal import Decimal
 
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
@@ -171,13 +173,25 @@ class Command(BaseCommand):
             },
         )
 
+        def save_picture(card, url, filename):
+            if card.picture:
+                return
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                card.picture.save(filename, ContentFile(resp.read()), save=True)
+
         card1, _ = Card.objects.get_or_create(
             name="Carpathian Yeti",
             defaults={
                 "description": "Legendary mountain creature",
                 "rarity": Rarity.LEGENDARY,
-                "picture": "https://static.wikia.nocookie.net/villains/images/0/09/Yeti.jpeg/revision/latest",
             },
+        )
+        save_picture(
+            card1,
+            
+            "https://upload.wikimedia.org/wikipedia/commons/3/3f/Abominable_Snowman.JPG",
+            "yeti.jpg",
         )
 
         card2, _ = Card.objects.get_or_create(
@@ -185,8 +199,12 @@ class Command(BaseCommand):
             defaults={
                 "description": "Rare valley spirit",
                 "rarity": Rarity.RARE,
-                "picture": "https://upload.wikimedia.org/wikipedia/en/0/0d/Brown_lady.jpg",
             },
+        )
+        save_picture(
+            card2,
+            "https://upload.wikimedia.org/wikipedia/en/0/0d/Brown_lady.jpg",
+            "ghost.jpg",
         )
 
         card3, _ = Card.objects.get_or_create(
@@ -194,8 +212,12 @@ class Command(BaseCommand):
             defaults={
                 "description": "Japanese fox yokai",
                 "rarity": Rarity.RARE,
-                "picture": "https://upload.wikimedia.org/wikipedia/commons/2/27/Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg",
             },
+        )
+        save_picture(
+            card3,
+            "https://upload.wikimedia.org/wikipedia/commons/2/27/Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg",
+            "kitsune.jpg",
         )
 
         CollectionItem.objects.get_or_create(

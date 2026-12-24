@@ -16,7 +16,7 @@ class Card(models.Model):
     name = models.CharField(max_length=64, unique=True)
     description = models.TextField()
     rarity = models.CharField(max_length=16, choices=Rarity)
-    picture = models.CharField(max_length=100)
+    picture = models.FileField(upload_to="cards/", blank=True)
 
     class Meta:
         db_table = "cards"
