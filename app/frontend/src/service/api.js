@@ -84,6 +84,40 @@ function commentOnExpedition(expeditionId, comment) {
     });
 }
 
+function getFindingList() {
+    return fetchFromApi(API_BASE_URL, 'findings/');
+}
+
+function getFinding(id) {
+    return fetchFromApi(API_BASE_URL, `findings/${id}`, {
+        method: 'get',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+}
+
+function createFinding(findingData) {
+    return fetchFromApi(API_BASE_URL, 'findings/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(findingData)
+    })
+}
+
+function deleteFinding(findingId) {
+    return fetchFromApi(API_BASE_URL, `findings/${findingId}/delete/`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    });
+}
+
+// Cards
+
 // Invites
 
 function createInvite(email) {
@@ -160,7 +194,7 @@ export {
     login, logout, editProfile,
 
     getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition,
-    commentOnExpedition,
+    commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
 
     getMember, getMe, getMembers,
 

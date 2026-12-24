@@ -177,6 +177,26 @@ Body: {"text": "string"}
 403: not logged in
 404: expedition not found
 
+## Findings
+
+GET /api/findings/
+Requires login.
+200: Returns the list of findings with the following fields: "id", "founder", "founder_username", "title", "description", "type", "latitude", "longitude", "found_at", "created_at".
+
+POST /api/findings/
+Requires login.
+200: Creates the finding. Requires these fields:
+"title", "description", "type", "latitude", "longitude", "found_at"
+
+GET /api/findings/<int:id>
+Requires login.
+200: Returns the single finding the same look as in GET /api/findings/.
+
+DELETE /api/findings/<int:id>/delete
+Requires login.
+200: Deletes the finding. 
+403: User is not the founder of the finding.
+
 ## Trades
 
 POST /api/trade/
