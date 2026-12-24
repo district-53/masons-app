@@ -160,6 +160,16 @@ function getMember(memberId) {
     });
 }
 
+function getMembers(searchQuery, limit) {
+    let endpoint = 'members/';
+    if (searchQuery) {
+        endpoint += `?search=${searchQuery}`;
+    }
+    return fetchFromApi(API_BASE_URL, endpoint, {
+        credentials: 'include',
+    });
+}
+
 // Cards
 
 function getCardsCatalogue() {
@@ -186,7 +196,7 @@ export {
     getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition,
     commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
 
-    getMember, getMe,
+    getMember, getMe, getMembers,
 
     getCardsCatalogue,
 
