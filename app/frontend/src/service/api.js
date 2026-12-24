@@ -142,6 +142,19 @@ function getCardsCatalogue() {
     return fetchFromApi(API_BASE_URL, 'cards')
 }
 
+// Balance
+
+function getBalance() {
+    return fetchFromApi(API_BASE_URL, 'balance/', {
+        credentials: 'include',
+    });
+}
+
+function getBalanceHistory() {
+    return fetchFromApi(API_BASE_URL, 'balance/history/', {
+        credentials: 'include',
+    });
+}
 
 export {
     login, logout, editProfile,
@@ -152,6 +165,8 @@ export {
     getMember, getMe, getMembers,
 
     getCardsCatalogue,
+
+    getBalance, getBalanceHistory,
 
     createInvite, checkInvite, register
 };

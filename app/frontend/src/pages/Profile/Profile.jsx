@@ -5,6 +5,7 @@ import Loader from "../../components/Loader/Loader.jsx";
 import Expedition from "./Expedition.jsx";
 import Card from "./Card.jsx";
 import Invite from "./Invite.jsx";
+import Balance from "./Balance.jsx";
 import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
 import {editProfile, getMe, getMember} from "../../service/api.js";
 import {formatDate} from "../../utils/formatters.js";
@@ -233,6 +234,7 @@ function Profile() {
                 </main>
 
                 <aside className="profile-sidebar">
+                    {currentUser && <Balance />}
                     <section className="profile-card">
                         <h2 className="profile-card-title">Activity</h2>
                         <dl className="profile-stats-list">

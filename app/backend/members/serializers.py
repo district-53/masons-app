@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Invite, Member
+from .models import Invite, Member, BalanceChange
 from django.db.models import Q
 from cards.models import CollectionItem
 from expeditions.models import Expedition
@@ -63,3 +63,8 @@ class MemberListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Member
         fields = ["id", "username", "first_name", "last_name"]
+
+class BalanceChangeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BalanceChange
+        fields = ["amount", "reason", "created_at"]
