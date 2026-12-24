@@ -90,6 +90,12 @@ Requires login or a valid gate pass.
 Returns the same profile shape for the requested member.
 404: member not found
 
+GET /api/members/
+Requires login or a valid gate pass.
+Accepts optional "query" parameter to filter by username or first/last name.
+200: Returns a list of all members. 
+404: No members found.
+
 ## Invites
 
 POST /api/invites/

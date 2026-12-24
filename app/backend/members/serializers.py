@@ -50,6 +50,7 @@ class MemberSerializer(serializers.ModelSerializer):
         fields = [
             "id", "username", "email", "first_name", "last_name",
             "gets_news", "collection_visible", "cards", "expeditions",
+            "date_joined", "last_login"
         ]
 
     def get_expeditions(self, member):

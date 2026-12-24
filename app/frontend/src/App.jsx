@@ -2,11 +2,9 @@ import './App.css';
 
 import Navbar from './components/Navbar/Navbar';
 
-import { Home, Authorization, AuthorizationCode, Registration, MapPage, Profile, Expedition, Cards, NotFound } from './pages/index.js';
+import { Home, Authorization, AuthorizationCode, Registration, MapPage, Profile, Expedition, Cards, Search, NotFound } from './pages/index.js';
 
 import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
-
-import getCookie from './utils/cookie.js';
 
 import {useEffect} from "react";
 
@@ -47,6 +45,7 @@ function App() {
             <Route path="/profile/:id?" element={<Profile />} />
             <Route path="/expedition/:id" element={<Expedition />} />
             <Route path="/cards" element={<Cards />} />
+            <Route path="/search" element={<Search />} />
           </Route>
           <Route path="/authorization" element={<Authorization />} />
           <Route path="/authorization/code" element={<AuthorizationCode />} />

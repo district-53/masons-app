@@ -5,7 +5,7 @@ import { getMembers } from "../../service/api.js";
 import './Home.css';
 import {NavLink, useNavigate} from "react-router-dom";
 
-const MIN_QUERY_LENGTH = 4;
+const MIN_QUERY_LENGTH = 3;
 
 function Home() {
     document.title = "Home | Masons App";
@@ -34,7 +34,7 @@ function Home() {
         getMembers(trimmedQuery)
             .then((data) => {
                 if (!isCancelled) {
-                    setResults(Array.isArray(data) ? data : []);
+                    setResults(Array.isArray(data) ? data.slice(0,3) : []);
                 }
             })
             .catch(() => {
@@ -75,11 +75,6 @@ function Home() {
                             placeholder="Enter member name..."
                             value={searchInput}
                             onChange={(e) => setSearchInput(e.target.value)}
-                            hint={
-                                searchInput.trim().length > 0 && searchInput.trim().length < MIN_QUERY_LENGTH
-                                    ? `Enter at least ${MIN_QUERY_LENGTH} characters to search`
-                                    : undefined
-                            }
                         />
                         {searchInput && (
                             <Button
