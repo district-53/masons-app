@@ -95,6 +95,21 @@ Requires login or a valid gate pass.
 Accepts optional "query" parameter to filter by username or first/last name.
 200: Returns a list of all members. 
 404: No members found.
+  
+## Balance
+
+GET /api/balance/
+Requires login. Returns only the logged-in member's own coins.
+200: {"balance": 110}
+403: not logged in
+
+GET /api/balance/history/
+Requires login. Returns the member's last 10 changes, newest first.
+200: [{"id": 2, "amount": 10, "reason": "daily", "created_at": "2026-12-24T13:34:04Z"}]
+reason: start, daily
+403: not logged in
+
+The first login gives 100 coins. After that, the first login of each day (UTC) gives 10 more.
 
 ## Invites
 

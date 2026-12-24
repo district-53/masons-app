@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from rest_framework.throttling import ScopedRateThrottle
 from gate.permissions import HasGatePass
 from gate.services import pass_invite_id
+from members.balance import give_login_coins
 
 from .serializers import LoginSerializer, MemberSerializer, RegisterSerializer, EditSerializer
 
@@ -27,6 +28,7 @@ class RegisterView(APIView):
         s.is_valid(raise_exception=True)
         user = s.save()
         login(request, user)
+        give_login_coins(user)
         return Response(MemberSerializer(user).data, status=status.HTTP_201_CREATED)
 
 
@@ -40,6 +42,7 @@ class LoginView(APIView):
         s.is_valid(raise_exception=True)
         user = s.validated_data["user"]
         login(request, user)
+        give_login_coins(user)
         return Response(MemberSerializer(user).data)
 
 
