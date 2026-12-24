@@ -90,6 +90,15 @@ Requires login or a valid gate pass.
 Returns the same profile shape for the requested member.
 404: member not found
 
+## Balance
+
+GET /api/balance/
+Requires login. Returns only the logged-in member's own coins.
+200: {"balance": 110}
+403: not logged in
+
+The first login gives 100 coins. After that, the first login of each day (UTC) gives 10 more.
+
 ## Invites
 
 POST /api/invites/
