@@ -50,6 +50,7 @@ class MemberSerializer(serializers.ModelSerializer):
         fields = [
             "id", "username", "email", "first_name", "last_name",
             "gets_news", "collection_visible", "cards", "expeditions",
+            "date_joined", "last_login"
         ]
 
     def get_expeditions(self, member):
@@ -57,6 +58,11 @@ class MemberSerializer(serializers.ModelSerializer):
             Q(leader=member) | Q(participants__member=member)
         ).distinct()
         return MemberExpeditionSerializer(expeditions, many=True).data
+
+class MemberListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Member
+        fields = ["id", "username", "first_name", "last_name"]
 
 class BalanceChangeSerializer(serializers.ModelSerializer):
     class Meta:
