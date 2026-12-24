@@ -131,9 +131,6 @@ function getMembers(searchQuery, limit) {
     if (searchQuery) {
         endpoint += `?search=${searchQuery}`;
     }
-    if (limit) {
-        endpoint += `&limit=${limit}`;
-    }
     return fetchFromApi(API_BASE_URL, endpoint, {
         credentials: 'include',
     });

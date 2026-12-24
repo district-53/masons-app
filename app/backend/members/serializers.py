@@ -58,3 +58,8 @@ class MemberSerializer(serializers.ModelSerializer):
             Q(leader=member) | Q(participants__member=member)
         ).distinct()
         return MemberExpeditionSerializer(expeditions, many=True).data
+
+class MemberListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Member
+        fields = ["id", "username", "first_name", "last_name"]

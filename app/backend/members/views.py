@@ -8,7 +8,7 @@ from django.db.models import Q
 
 from . import services
 from .models import Invite, Member
-from .serializers import InviteCreateSerializer, InviteSerializer, MemberSerializer
+from .serializers import InviteCreateSerializer, InviteSerializer, MemberSerializer, MemberListSerializer
 from notifications.email import EmailNotSent
 
 
@@ -56,13 +56,10 @@ def get_profile(request, member_id):
 def get_members(request):
     members = Member.objects.all()
     search = request.query_params.get("search")
-    limit = request.query_params.get("limit")
     if search:
         members = members.filter(
             Q(username__icontains=search)
             | Q(first_name__icontains=search)
             | Q(last_name__icontains=search)
         ).distinct()
-    if limit:
-        members = members[: int(limit)]
-    return Response(MemberSerializer(members, many=True).data)
+    return Response(MemberListSerializer(members, many=True).data)
