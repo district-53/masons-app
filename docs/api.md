@@ -75,7 +75,11 @@ Returns the current member's profile, cards, and expeditions.
       "name": "string",
       "description": "string",
       "rarity": "common",
-      "imageUrl": "string"
+      "imageUrl": "string",
+      "type": "creature",
+      "attack": 6,
+      "health": 4,
+      "story": "string"
     }
   ],
   "expeditions": [
@@ -95,10 +99,10 @@ Requires login or a valid gate pass.
 
 Accepts optional "query" parameter to filter by username or first/last name and "limit" to limit search results count.
 
-200: Returns a list of all members. 
+200: Returns a list of all members.
 
 404: No members found.
-  
+
 ## Balance
 
 GET /api/balance/
@@ -240,6 +244,16 @@ Body: empty
 403: not logged in or missing CSRF token
 
 When a trade is accepted, transferred collection entries are recreated for their new owners with no expedition association; the original expedition reward remains represented by the trade history, not as the new owner's reward.
+
+## Cards
+
+GET /api/cards/
+Requires login. Returns all cards of the game. Trades return cards in the same form.
+200: [{"id": 1, "name": "Kitsune", "description": "string", "rarity": "rare", "picture": "/card-pictures/kitsune.webp", "type": "creature", "attack": 6, "health": 4}]
+rarity: common, rare, epic, legendary
+type: creature, weapon, equipment, buff
+attack and health are stats for creatures and a boost for all other types.
+The story is not here, only in the member's profile, so members read it when they get the card.
 
 ## Emails / Notifications
 
