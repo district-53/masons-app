@@ -197,7 +197,7 @@ class Command(BaseCommand):
             ),
         }
 
-        for name, type, rarity, attack, health, picture, description in CARDS:
+        for name, type, rarity, attack, health, _picture, description in CARDS:
             card, _ = Card.objects.update_or_create(
                 name=name,
                 defaults={
