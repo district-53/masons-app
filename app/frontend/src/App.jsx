@@ -8,20 +8,21 @@ import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-
 
 import getCookie from './utils/cookie.js';
 
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 
 import {getMe} from "./service/api.js";
 
 
 function MainLayout() {
     const navigate = useNavigate();
+    const [currentUser, setCurrentUser] = useState(null);
 
     useEffect(() => {
-        const me = getMe()
+        getMe()
             .then((response) => {
-
+                setCurrentUser(response);
             })
-            .catch((error) => {
+            .catch(() => {
                 navigate('/authorization', { replace: true });
             });
     }, []);
@@ -30,7 +31,7 @@ function MainLayout() {
     <>
       <Navbar />
       <main className="App-main">
-        <Outlet />
+        <Outlet context={{ currentUser }} />
       </main>
     </>
   );

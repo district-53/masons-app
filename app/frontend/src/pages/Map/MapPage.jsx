@@ -7,7 +7,7 @@ import { Card, Alert } from '../../components/ui';
 import { getExpeditions, createExpedition, getFindingList, createFinding, deleteFinding } from "../../service/api.js";
 import Loader from "../../components/Loader/Loader.jsx";
 import {Button, Checkbox, Input, Modal} from "../../components/ui/index.js";
-import {NavLink, useSearchParams} from "react-router-dom";
+import {NavLink, useOutletContext, useSearchParams} from "react-router-dom";
 import { CUSTOM_PIN_ICON, FINDING_TYPE_STYLES, FINDING_TYPES, getFindingPinIcon, getPinIcon, TYPE_STYLES } from '../../config/mapConfig.js';
 
 const DEFAULT_CENTER = [20, 0];
@@ -81,6 +81,7 @@ function CustomPinMarker({ position, onCreateExpedition, onCreateFinding, onRemo
 function MapPage() {
     const [params, setParams] = useSearchParams();
 
+    const { currentUser } = useOutletContext() || {};
     const [expeditions, setExpeditions] = useState([]);
     const [findings, setFindings] = useState([]);
 
@@ -740,7 +741,10 @@ function MapPage() {
                                         <Button variant="primary">View Expedition</Button>
                                     </NavLink>
                                 )}
-                                {selected._isFinding && (
+                                {selected._isFinding &&
+                                    currentUser?.id != null &&
+                                    selected.founder != null &&
+                                    String(currentUser.id) === String(selected.founder) && (
                                     <Button onClick={() => setShowDeleteFindingModal(true)} variant="primary">Delete Finding</Button>
                                 )}
                             </div>
