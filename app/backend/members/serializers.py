@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Invite, Member
+from .models import Invite, Member, BalanceChange
 from django.db.models import Q
 from cards.models import CollectionItem
 from expeditions.models import Expedition
@@ -57,3 +57,8 @@ class MemberSerializer(serializers.ModelSerializer):
             Q(leader=member) | Q(participants__member=member)
         ).distinct()
         return MemberExpeditionSerializer(expeditions, many=True).data
+
+class BalanceChangeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BalanceChange
+        fields = ["amount", "reason", "created_at"]
