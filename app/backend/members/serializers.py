@@ -27,10 +27,14 @@ class MemberCardSerializer(serializers.ModelSerializer):
     description = serializers.CharField(source="card.description", read_only=True)
     rarity = serializers.CharField(source="card.rarity", read_only=True)
     imageUrl = serializers.CharField(source="card.picture", read_only=True)
+    type = serializers.CharField(source="card.type", read_only=True)
+    attack = serializers.IntegerField(source="card.attack", read_only=True)
+    health = serializers.IntegerField(source="card.health", read_only=True)
+    story = serializers.CharField(source="card.story", read_only=True)
 
     class Meta:
         model = CollectionItem
-        fields = ["id", "name", "description", "rarity", "imageUrl"]
+        fields = ["id", "name", "description", "rarity", "imageUrl", "type", "attack", "health", "story"]
 
 
 class MemberExpeditionSerializer(serializers.ModelSerializer):

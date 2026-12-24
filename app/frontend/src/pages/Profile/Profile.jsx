@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import './Profile.css';
 import Loader from "../../components/Loader/Loader.jsx";
 import Expedition from "./Expedition.jsx";
-import Card from "./Card.jsx";
+import GameCard from "../../components/GameCard/GameCard.jsx";
 import Invite from "./Invite.jsx";
 import Balance from "./Balance.jsx";
 import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
@@ -197,12 +197,16 @@ function Profile() {
                         {user?.cards?.length ? (
                             <div className="profile-cards-grid">
                                 {user.cards.map((card) => (
-                                    <Card
+                                    <GameCard
                                         key={card.id}
                                         name={card.name}
-                                        description={card.description}
-                                        imageUrl={card.imageUrl}
+                                        picture={card.imageUrl}
                                         rarity={card.rarity}
+                                        type={card.type}
+                                        attack={card.attack}
+                                        health={card.health}
+                                        description={card.description}
+                                        story={card.story}
                                     />
                                 ))}
                             </div>

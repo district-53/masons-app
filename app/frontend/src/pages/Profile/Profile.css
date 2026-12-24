@@ -233,76 +233,8 @@
 /* Collectible Cards */
 .profile-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 16px;
-}
-
-.collectible-card {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.collectible-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-brass);
-  box-shadow: var(--shadow-brass-glow);
-}
-
-.collectible-card-media {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  background-color: var(--bg-obsidian);
-  overflow: hidden;
-}
-
-.collectible-card-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.collectible-card-rarity {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 2px 8px;
-  border-radius: var(--radius-xs);
-  background-color: rgba(11, 12, 14, 0.85);
-  border: 1px solid var(--border-brass);
-  color: var(--accent-brass);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.collectible-card-body {
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.collectible-card-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-parchment);
-  text-transform: capitalize;
-}
-
-.collectible-card-desc {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-graphite);
-  line-height: 1.45;
 }
 
 /* Expeditions List */

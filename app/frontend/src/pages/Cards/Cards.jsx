@@ -4,8 +4,8 @@ import './Cards.css';
 import { getCardsCatalogue } from "../../service/api.js";
 import { useState } from "react";
 import Loader from "../../components/Loader/Loader.jsx";
+import GameCard from "../../components/GameCard/GameCard.jsx";
 import {Alert} from "../../components/ui/index.js";
-import { getRarityStyle } from "../../config/rarityConfig.js";
 
 function Cards() {
     const [cards, setCards] = useState([]);
@@ -47,28 +47,16 @@ function Cards() {
             ) : (
                 <div className="cards-grid">
                     {cards.map(card => (
-                        <article className="catalogue-card" key={card.id}>
-                            <div className="catalogue-card-media">
-                                <img
-                                    src={card.picture}
-                                    alt={card.name}
-                                    className="catalogue-card-img"
-                                    loading="lazy"
-                                />
-                                {card.rarity && (
-                                    <span
-                                        className="catalogue-card-rarity"
-                                        style={getRarityStyle(card.rarity)}
-                                    >
-                                        {card.rarity}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="catalogue-card-body">
-                                <h2 className="catalogue-card-name">{card.name}</h2>
-                                <p className="catalogue-card-desc">{card.description}</p>
-                            </div>
-                        </article>
+                        <GameCard
+                            key={card.id}
+                            name={card.name}
+                            picture={card.picture}
+                            rarity={card.rarity}
+                            type={card.type}
+                            attack={card.attack}
+                            health={card.health}
+                            description={card.description}
+                        />
                     ))}
                 </div>
             )}
