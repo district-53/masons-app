@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from . import services
 from .models import Invite, Member
-from .serializers import InviteCreateSerializer, InviteSerializer, MemberSerializer
+from .serializers import InviteCreateSerializer, InviteSerializer, MemberSerializer, BalanceChangeSerializer
 from notifications.email import EmailNotSent
 from .balance import get_balance
 
@@ -38,6 +38,12 @@ def check_invite(request, token):
 @permission_classes([IsAuthenticated])
 def get_my_balance(request):
     return Response({"balance": get_balance(request.user)})
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_my_balance_history(request):
+    changes = request.user.balance_changes.order_by("-created_at")
+    return Response(BalanceChangeSerializer(changes, many=True).data)
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])

@@ -63,3 +63,20 @@ class BalanceTests(APITestCase):
 
     def test_balance_needs_login(self):
         self.assertEqual(self.client.get("/api/balance/").status_code, 403)
+
+    def test_history_shows_newest_change_first(self):
+        self.log_in()
+        self.log_in()
+
+        history = self.client.get("/api/balance/history/").data
+
+        self.assertEqual([change["amount"] for change in history], [10, 100])
+
+    def test_history_shows_only_my_changes(self):
+        crow = Member.objects.create_user(username="crow", email="crow@mason.org", password=PASSWORD)
+        change_balance(crow, 500, BalanceReason.START)
+        self.log_in()
+
+        history = self.client.get("/api/balance/history/").data
+
+        self.assertEqual([change["amount"] for change in history], [100])
