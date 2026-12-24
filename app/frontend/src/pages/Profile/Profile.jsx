@@ -8,6 +8,7 @@ import Invite from "./Invite.jsx";
 import Balance from "./Balance.jsx";
 import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
 import {editProfile, getMe, getMember} from "../../service/api.js";
+import {formatDate} from "../../utils/formatters.js";
 
 function Profile() {
     const [user, setUser] = useState(null);
@@ -249,11 +250,11 @@ function Profile() {
                         <dl className="profile-stats-list">
                             <div className="profile-stat-item">
                                 <dt>Joined At</dt>
-                                <dd className="profile-mono">{user?.joinedAt || '—'}</dd>
+                                <dd className="profile-mono">{formatDate(user?.date_joined || '—')}</dd>
                             </div>
                             <div className="profile-stat-item">
                                 <dt>Last Login</dt>
-                                <dd className="profile-mono">{user?.lastLogin || '—'}</dd>
+                                <dd className="profile-mono">{formatDate(user?.last_login) || '—'}</dd>
                             </div>
                             <div className="profile-stat-item">
                                 <dt>Cards</dt>

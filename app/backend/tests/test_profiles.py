@@ -28,3 +28,25 @@ class ProfileTests(APITestCase):
         response = self.client.get(f"/api/member/{self.ivan.pk}/")
 
         self.assertEqual(response.data["cards"], [])
+
+    def test_members_search_is_partial_and_case_insensitive(self):
+        self.ivan.first_name = "Ivan"
+        self.ivan.last_name = "Petrenko"
+        self.ivan.save()
+        self.client.force_authenticate(self.jon)
+
+        response = self.client.get("/api/members/?search=iv")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([member["id"] for member in response.data], [self.ivan.pk])
+
+    def test_members_list_returns_all_members_without_search(self):
+        self.client.force_authenticate(self.jon)
+
+        response = self.client.get("/api/members/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertCountEqual(
+            [member["id"] for member in response.data],
+            [self.jon.pk, self.ivan.pk],
+        )
