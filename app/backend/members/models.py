@@ -57,3 +57,18 @@ class Invite(models.Model):
     def save(self, *args, **kwargs):
         self.email = self.email.lower()
         super().save(*args, **kwargs)
+
+class BalanceReason(models.TextChoices):
+    START = "start"
+    DAILY = "daily"
+
+
+class BalanceChange(models.Model):
+    # the balance of a member is the sum of all his changes
+    member = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="balance_changes")
+    amount = models.IntegerField()
+    reason = models.CharField(max_length=16, choices=BalanceReason)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "balance_changes"
