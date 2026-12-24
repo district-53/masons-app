@@ -4,6 +4,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from gate.permissions import HasGatePass
 from rest_framework.response import Response
+from django.db.models import Q
 
 from . import services
 from .models import Invite, Member
@@ -49,3 +50,19 @@ def get_profile(request, member_id):
         if not member.collection_visible:
             data["cards"] = []
     return Response(data)
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def get_members(request):
+    members = Member.objects.all()
+    search = request.query_params.get("search")
+    limit = request.query_params.get("limit")
+    if search:
+        members = members.filter(
+            Q(username__icontains=search)
+            | Q(first_name__icontains=search)
+            | Q(last_name__icontains=search)
+        ).distinct()
+    if limit:
+        members = members[: int(limit)]
+    return Response(MemberSerializer(members, many=True).data)

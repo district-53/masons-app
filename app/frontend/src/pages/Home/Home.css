@@ -1,0 +1,121 @@
+.home-page {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+.member-search__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.member-search__input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.member-search__input-row .ui-field {
+  flex: 1;
+}
+
+.member-search__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+}
+
+.member-search__status {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.member-search__results {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.member-search__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background-color: var(--bg-obsidian);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.member-search__item:hover {
+  border-color: var(--border-brass);
+  background-color: var(--bg-elevated);
+}
+
+.member-search__item-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.member-search__avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-brass);
+  background-color: var(--accent-brass-muted);
+  color: var(--accent-brass);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.member-search__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.member-search__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-parchment);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.member-search__sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-graphite);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.member-search__empty {
+  margin-top: 16px;
+  padding: 24px 16px;
+  text-align: center;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-size: 13px;
+}
