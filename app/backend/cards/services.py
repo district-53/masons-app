@@ -16,10 +16,11 @@ def pick_random_card():
     cards = list(Card.objects.all())
     if not cards:
         return None
-    weights = []
-    for card in cards:
-        weights.append(RARITY_WEIGHTS.get(card.rarity, 1))
-    return random.choices(cards, weights=weights, k=1)[0]
+    # first pick the rarity, then any card of this rarity
+    rarities = list({card.rarity for card in cards})
+    weights = [RARITY_WEIGHTS[rarity] for rarity in rarities]
+    rarity = random.choices(rarities, weights=weights)[0]
+    return random.choice([card for card in cards if card.rarity == rarity])
 
 
 @transaction.atomic

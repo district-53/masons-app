@@ -75,7 +75,11 @@ Returns the current member's profile, cards, and expeditions.
       "name": "string",
       "description": "string",
       "rarity": "common",
-      "imageUrl": "string"
+      "imageUrl": "string",
+      "type": "creature",
+      "attack": 6,
+      "health": 4,
+      "story": "string"
     }
   ],
   "expeditions": [
@@ -89,6 +93,30 @@ GET /api/member/<member_id>/
 Requires login or a valid gate pass.
 Returns the same profile shape for the requested member.
 404: member not found
+
+GET /api/members/
+Requires login or a valid gate pass.
+
+Accepts optional "query" parameter to filter by username or first/last name and "limit" to limit search results count.
+
+200: Returns a list of all members.
+
+404: No members found.
+
+## Balance
+
+GET /api/balance/
+Requires login. Returns only the logged-in member's own coins.
+200: {"balance": 110}
+403: not logged in
+
+GET /api/balance/history/
+Requires login. Returns the member's last 10 changes, newest first.
+200: [{"id": 2, "amount": 10, "reason": "daily", "created_at": "2026-12-24T13:34:04Z"}]
+reason: start, daily
+403: not logged in
+
+The first login gives 100 coins. After that, the first login of each day (UTC) gives 10 more.
 
 ## Invites
 
@@ -149,6 +177,26 @@ Body: {"text": "string"}
 403: not logged in
 404: expedition not found
 
+## Findings
+
+GET /api/findings/
+Requires login.
+200: Returns the list of findings with the following fields: "id", "founder", "founder_username", "title", "description", "type", "latitude", "longitude", "found_at", "created_at".
+
+POST /api/findings/
+Requires login.
+200: Creates the finding. Requires these fields:
+"title", "description", "type", "latitude", "longitude", "found_at"
+
+GET /api/findings/<int:id>
+Requires login.
+200: Returns the single finding the same look as in GET /api/findings/.
+
+DELETE /api/findings/<int:id>/delete
+Requires login.
+200: Deletes the finding. 
+403: User is not the founder of the finding.
+
 ## Trades
 
 POST /api/trade/
@@ -196,6 +244,16 @@ Body: empty
 403: not logged in or missing CSRF token
 
 When a trade is accepted, transferred collection entries are recreated for their new owners with no expedition association; the original expedition reward remains represented by the trade history, not as the new owner's reward.
+
+## Cards
+
+GET /api/cards/
+Requires login. Returns all cards of the game. Trades return cards in the same form.
+200: [{"id": 1, "name": "Kitsune", "description": "string", "rarity": "rare", "picture": "/card-pictures/kitsune.webp", "type": "creature", "attack": 6, "health": 4}]
+rarity: common, rare, epic, legendary
+type: creature, weapon, equipment, buff
+attack and health are stats for creatures and a boost for all other types.
+The story is not here, only in the member's profile, so members read it when they get the card.
 
 ## Emails / Notifications
 

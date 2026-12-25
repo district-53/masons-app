@@ -7,8 +7,8 @@ from .models import Card, CollectionItem, TradeItem, TradeRequest
 class CardSerializer(serializers.ModelSerializer):
     class Meta:
         model = Card
-        fields = ["id", "name", "description", "rarity", "picture"]
-        read_only_fields = ["id", "name", "description", "rarity", "picture"]
+        fields = ["id", "name", "description", "rarity", "picture", "type", "attack", "health"]
+        read_only_fields = fields
 
 
 class TradeItemSerializer(serializers.ModelSerializer):

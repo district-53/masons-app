@@ -6,4 +6,5 @@ export { default as MapPage } from './Map/MapPage';
 export { default as Profile } from './Profile/Profile';
 export { default as Expedition } from "./Expedition/Expedition.jsx";
 export { default as Cards } from "./Cards/Cards.jsx";
+export { default as Search } from "./Search/Search.jsx";
 export { default as NotFound } from "./NotFound/NotFound.jsx";

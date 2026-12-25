@@ -90,6 +90,40 @@ function commentOnExpedition(expeditionId, text) {
     });
 }
 
+function getFindingList() {
+    return fetchFromApi(API_BASE_URL, 'findings/');
+}
+
+function getFinding(id) {
+    return fetchFromApi(API_BASE_URL, `findings/${id}`, {
+        method: 'get',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+}
+
+function createFinding(findingData) {
+    return fetchFromApi(API_BASE_URL, 'findings/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(findingData)
+    })
+}
+
+function deleteFinding(findingId) {
+    return fetchFromApi(API_BASE_URL, `findings/${findingId}/delete/`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    });
+}
+
+// Cards
+
 // Invites
 
 function createInvite(email) {
@@ -132,22 +166,47 @@ function getMember(memberId) {
     });
 }
 
+function getMembers(searchQuery, limit) {
+    let endpoint = 'members/';
+    if (searchQuery) {
+        endpoint += `?search=${searchQuery}`;
+    }
+    return fetchFromApi(API_BASE_URL, endpoint, {
+        credentials: 'include',
+    });
+}
+
 // Cards
 
 function getCardsCatalogue() {
     return fetchFromApi(API_BASE_URL, 'cards');
 }
 
+// Balance
+
+function getBalance() {
+    return fetchFromApi(API_BASE_URL, 'balance/', {
+        credentials: 'include',
+    });
+}
+
+function getBalanceHistory() {
+    return fetchFromApi(API_BASE_URL, 'balance/history/', {
+        credentials: 'include',
+    });
+}
 
 export {
     login, logout, editProfile,
 
     getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition,
-    cancelExpedition, commentOnExpedition,
 
-    getMember, getMe,
+    cancelExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
+    getMember, getMe, getMembers,
 
     getCardsCatalogue,
+
+    getBalance, getBalanceHistory,
 
     createInvite, checkInvite, register
 };
