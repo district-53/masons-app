@@ -1,10 +1,10 @@
-import urllib.request
 from datetime import timedelta
 from decimal import Decimal
+from pathlib import Path
 
-from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
+from django.core.files import File
 
 from cards.card_list import CARDS
 from cards.models import Card, CollectionItem
@@ -14,6 +14,7 @@ from members.models import Member
 from members.services import create_invite
 from notifications.email import EmailNotSent
 
+PICTURES = Path(__file__).resolve().parents[2] / "pictures"
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
@@ -175,29 +176,7 @@ class Command(BaseCommand):
             },
         )
 
-        def save_picture(card, url, filename):
-            if card.picture:
-                return
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                card.picture.save(filename, ContentFile(resp.read()), save=True)
-
-        SAMPLE_PICTURES = {
-            "Carpathian Yeti": (
-                "https://upload.wikimedia.org/wikipedia/commons/3/3f/Abominable_Snowman.JPG",
-                "yeti.jpg",
-            ),
-            "Waterfall Ghost": (
-                "https://upload.wikimedia.org/wikipedia/en/0/0d/Brown_lady.jpg",
-                "ghost.jpg",
-            ),
-            "Kitsune": (
-                "https://upload.wikimedia.org/wikipedia/commons/2/27/Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg",
-                "kitsune.jpg",
-            ),
-        }
-
-        for name, type, rarity, attack, health, _picture, description in CARDS:
+        for name, type, rarity, attack, health, picture, description in CARDS:
             card, _ = Card.objects.update_or_create(
                 name=name,
                 defaults={
@@ -209,8 +188,9 @@ class Command(BaseCommand):
                     "story": STORIES[name],
                 },
             )
-            if name in SAMPLE_PICTURES:
-                save_picture(card, *SAMPLE_PICTURES[name])
+            if card.picture.name != f"cards/{picture}.webp":
+                with open(PICTURES / f"{picture}.webp", "rb") as file:
+                    card.picture.save(f"{picture}.webp", File(file))
 
         card1 = Card.objects.get(name="Carpathian Yeti")
         card2 = Card.objects.get(name="Waterfall Ghost")

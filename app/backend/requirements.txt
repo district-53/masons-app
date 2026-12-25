@@ -10,5 +10,5 @@ sqlparse==0.6.1
 tzdata==2026.6
 django-prometheus==2.4.0
 prometheus-client==0.27.0
-boto3
-django-storages[s3]
+boto3==1.45.8
+django-storages[s3]==1.14.6
