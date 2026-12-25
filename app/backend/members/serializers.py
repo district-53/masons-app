@@ -26,7 +26,7 @@ class MemberCardSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="card.name", read_only=True)
     description = serializers.CharField(source="card.description", read_only=True)
     rarity = serializers.CharField(source="card.rarity", read_only=True)
-    imageUrl = serializers.FileField(source="card.picture", read_only=True)    
+    imageUrl = serializers.FileField(source="card.picture", read_only=True)
     type = serializers.CharField(source="card.type", read_only=True)
     attack = serializers.IntegerField(source="card.attack", read_only=True)
     health = serializers.IntegerField(source="card.health", read_only=True)
