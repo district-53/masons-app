@@ -4,7 +4,8 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from members.models import Member
+from members.balance import change_balance
+from members.models import BalanceReason, Member
 from expeditions.models import Comment, Expedition, Kind, Participant, Status
 
 
@@ -19,6 +20,7 @@ class ExpeditionTests(APITestCase):
         self.other = Member.objects.create_user(
             username="member2", email="member2@test.com", password="password123"
         )
+        change_balance(self.user, 100, BalanceReason.START)
         now = timezone.now()
         self.expedition = Expedition.objects.create(
             leader=self.leader,
@@ -50,21 +52,21 @@ class ExpeditionTests(APITestCase):
 
     def test_join_success(self):
         self.client.force_authenticate(user=self.user)
-        response = self.client.post(self.join_url)
+        response = self.client.post(self.join_url, {"investment": 10})
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertTrue(response.data["joined"])
         self.assertEqual(response.data["participants_count"], 2)
 
     def test_join_twice_fails(self):
         self.client.force_authenticate(user=self.user)
-        self.client.post(self.join_url)
-        response = self.client.post(self.join_url)
+        self.client.post(self.join_url, {"investment": 10})
+        response = self.client.post(self.join_url, {"investment": 10})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_join_full_fails(self):
         Participant.objects.create(expedition=self.expedition, member=self.user)
         self.client.force_authenticate(user=self.other)
-        response = self.client.post(self.join_url)
+        response = self.client.post(self.join_url, {"investment": 10})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_join_finished_or_cancelled_fails(self):
@@ -72,7 +74,7 @@ class ExpeditionTests(APITestCase):
         for bad_status in [Status.FINISHED, Status.CANCELLED]:
             self.expedition.status = bad_status
             self.expedition.save()
-            response = self.client.post(self.join_url)
+            response = self.client.post(self.join_url, {"investment": 10})
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_leave_expedition(self):
@@ -80,7 +82,7 @@ class ExpeditionTests(APITestCase):
         self.assertEqual(
             self.client.post(self.leave_url).status_code, status.HTTP_400_BAD_REQUEST
         )
-        self.client.post(self.join_url)
+        self.client.post(self.join_url, {"investment": 10})
         response = self.client.post(self.leave_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertFalse(response.data["joined"])
@@ -98,7 +100,7 @@ class ExpeditionTests(APITestCase):
 
     def test_full_status_on_join_and_reopen_on_leave(self):
         self.client.force_authenticate(user=self.user)
-        response = self.client.post(self.join_url)
+        response = self.client.post(self.join_url, {"investment": 10})
         self.assertEqual(response.data["status"], Status.FULL)
 
         response = self.client.post(self.leave_url)

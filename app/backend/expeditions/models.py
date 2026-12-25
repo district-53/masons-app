@@ -30,6 +30,7 @@ class Expedition(models.Model):
     starts_at = models.DateTimeField()
     ends_at = models.DateTimeField()
     max_members = models.PositiveIntegerField(null=True)
+    pick_until = models.DateTimeField(null=True)  # until when the next member can pick a card
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -40,12 +41,22 @@ class Participant(models.Model):
     expedition = models.ForeignKey(Expedition, on_delete=models.CASCADE, related_name="participants")
     member = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="joined_expeditions")
     joined_at = models.DateTimeField(auto_now_add=True)
+    investment = models.PositiveIntegerField(default=0)
+    card_picked = models.BooleanField(default=False)
 
     class Meta:
         db_table = "participants"
         constraints = [
             models.UniqueConstraint(fields=["expedition", "member"], name="uq_join_once"),
         ]
+
+
+class RewardCard(models.Model):
+    expedition = models.ForeignKey(Expedition, on_delete=models.CASCADE, related_name="reward_cards")
+    card = models.ForeignKey("cards.Card", on_delete=models.CASCADE, related_name="+")
+
+    class Meta:
+        db_table = "reward_cards"
 
 
 class Comment(models.Model):

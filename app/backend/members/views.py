@@ -43,7 +43,7 @@ def get_my_balance(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def get_my_balance_history(request):
-    changes = request.user.balance_changes.order_by("-created_at")
+    changes = request.user.balance_changes.order_by("-id")[:10]  # the last 10, newest first
     return Response(BalanceChangeSerializer(changes, many=True).data)
 
 @api_view(["GET"])
@@ -57,7 +57,7 @@ def get_profile(request, member_id):
     member = get_object_or_404(Member, id=member_id)
     data = MemberSerializer(member).data
     if member != request.user:
-        for field in ["email", "gets_news"]:
+        for field in ["email", "gets_news", "collection_visible"]:
             data.pop(field)
         if not member.collection_visible:
             data["cards"] = []

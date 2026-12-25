@@ -1,4 +1,5 @@
 import logging
+
 from django.conf import settings
 
 from members.models import Member
@@ -12,6 +13,7 @@ def send_or_log(member, template, details):
         send_email(member.email, template, {**details, "name": member.username})
     except EmailNotSent:
         logger.warning("Email %s was not sent to member %s", template, member.pk)
+
 
 def expedition_details(expedition):
     return {

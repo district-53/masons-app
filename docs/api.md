@@ -113,7 +113,7 @@ Requires login. Returns only the logged-in member's own coins.
 GET /api/balance/history/
 Requires login. Returns the member's last 10 changes, newest first.
 200: [{"id": 2, "amount": 10, "reason": "daily", "created_at": "2026-12-24T13:34:04Z"}]
-reason: start, daily
+reason: start, daily, invest, refund, reward
 403: not logged in
 
 The first login gives 100 coins. After that, the first login of each day (UTC) gives 10 more.
@@ -139,29 +139,58 @@ GET /api/expeditions/
 Requires login.
 200: list of expeditions with id, leader, leader_username, title, description, kind, status, latitude, longitude, starts_at, ends_at, max_members, participants_count, joined, comments, created_at
 
+GET /api/expeditions/<id>/
+Requires login.
+200: the same fields, plus:
+  participants: [{"member": 1, "username": "string", "investment": 30, "card_picked": false}], the biggest investment first
+  reward_cards: [{"id": 7, "card": {...}}], cards that nobody has picked yet
+  picker: id of the member whose turn it is, or null
+  pick_until: after this time the picker gets a random card, or null
+404: expedition not found
+
 POST /api/expeditions/
-Requires login and X-CSRFToken. Creator is automatically added as a participant.
-Body: {"title": "string", "description": "string", "kind": "creature|phenomenon|artifact|place|other", "status": "open|finished|cancelled", "latitude": 48.16, "longitude": 24.5, "starts_at": "ISO-8601", "ends_at": "ISO-8601", "max_members": 5}
+Requires login and X-CSRFToken. The creator is the leader and the first participant.
+Body: {"title": "string", "description": "string", "kind": "creature|phenomenon|artifact|place|other", "latitude": 48.16, "longitude": 24.5, "starts_at": "ISO-8601", "ends_at": "ISO-8601", "max_members": 5, "investment": 10}
 Latitude and longitude must be within -90..90 and -180..180 respectively, and support up to 6 decimal places.
+The expedition starts in the future and lasts at least one day. The investment is at least 10 coins.
 201: created expedition object
-400: validation error
-401 / 403: not logged in
+400: validation error, or not enough coins
+403: not logged in
 
 POST /api/expeditions/<id>/join/
 Requires login and X-CSRFToken.
-Body: empty
-201: {"id": 1, "joined": true, "participants_count": 2, "message": "Successfully joined the expedition."}
-400: already joined, expedition is full, finished, or cancelled
+Body: {"investment": 10}, at least 10 coins
+201: {"id": 1, "status": "open", "joined": true, "participants_count": 2, "message": "Successfully joined the expedition."}
+400: already joined, already started, full, finished, cancelled, or not enough coins
 403: not logged in
 404: expedition not found
 
 POST /api/expeditions/<id>/leave/
-Requires login and X-CSRFToken.
+Requires login and X-CSRFToken. Returns the coins.
 Body: empty
-200: {"id": 1, "joined": false, "participants_count": 1, "message": "Successfully left the expedition."}
-400: {"detail": "You are not a participant of this expedition."}
+200: {"id": 1, "status": "open", "joined": false, "participants_count": 1, "message": "Successfully left the expedition."}
+400: not a participant, the leader, or the expedition has already started
 403: not logged in
 404: expedition not found
+
+POST /api/expeditions/<id>/cancel/
+Requires login and X-CSRFToken. Only for the leader. Returns the coins to everybody.
+Body: empty
+200: {"id": 1, "status": "cancelled"}
+400: already finished or cancelled
+403: not the leader, or not logged in
+404: expedition not found
+
+POST /api/expeditions/<id>/pick/
+Requires login and X-CSRFToken. Only for the member whose turn it is.
+Body: {"reward_card": 7}
+200: the expedition, like in GET /api/expeditions/<id>/
+400: not your turn
+403: not logged in
+404: expedition or card not found
+
+When the end date comes, everybody gets the investment back plus 20%, and one card per participant is put on the table.
+Members pick in order of investment and have 24 hours each. After that they get a random card.
 
 GET /api/expeditions/<id>/comments/
 Requires login.
@@ -194,7 +223,7 @@ Requires login.
 
 DELETE /api/findings/<int:id>/delete
 Requires login.
-200: Deletes the finding. 
+200: Deletes the finding.
 403: User is not the founder of the finding.
 
 ## Trades
