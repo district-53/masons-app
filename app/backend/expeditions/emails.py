@@ -2,7 +2,7 @@ import logging
 from django.conf import settings
 
 from members.models import Member
-from notifications.email import send_email
+from notifications.email import EmailNotSent, send_email
 
 logger = logging.getLogger(__name__)
 
