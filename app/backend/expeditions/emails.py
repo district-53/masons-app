@@ -1,8 +1,17 @@
+import logging
 from django.conf import settings
 
 from members.models import Member
-from notifications.email import send_email
+from notifications.email import EmailNotSent, send_email
 
+logger = logging.getLogger(__name__)
+
+
+def send_or_log(member, template, details):
+    try:
+        send_email(member.email, template, {**details, "name": member.username})
+    except EmailNotSent:
+        logger.warning("Email %s was not sent to member %s", template, member.pk)
 
 def expedition_details(expedition):
     return {
@@ -22,11 +31,10 @@ def send_expedition_new_email(expedition):
     details = expedition_details(expedition)
     members = Member.objects.filter(gets_news=True).exclude(pk=expedition.leader_id)
     for member in members:
-        send_email(member.email, "expedition_new", {**details, "name": member.username})
+        send_or_log(member, "expedition_new", details)
 
 
 def send_expedition_cancelled_email(expedition):
     details = expedition_details(expedition)
     for participant in expedition.participants.exclude(member_id=expedition.leader_id).select_related("member"):
-        member = participant.member
-        send_email(member.email, "expedition_cancelled", {**details, "name": member.username})
+        send_or_log(participant.member, "expedition_cancelled", details)

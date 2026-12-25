@@ -16,6 +16,7 @@ class Status(models.TextChoices):
     OPEN = "open"
     FINISHED = "finished"
     CANCELLED = "cancelled"
+    FULL = "full"
 
 
 class Expedition(models.Model):
