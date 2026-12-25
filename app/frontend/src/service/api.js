@@ -53,12 +53,11 @@ function getExpedition(id) {
 }
 
 function createExpedition(expeditionData) {
+    const isForm = expeditionData instanceof FormData;
     return fetchFromApi(API_BASE_URL, 'expeditions/', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(expeditionData)
+        headers: isForm ? {} : { 'Content-Type': 'application/json' },
+        body: isForm ? expeditionData : JSON.stringify(expeditionData)
     });
 }
 
@@ -77,6 +76,15 @@ function leaveExpedition(expeditionId) {
 function cancelExpedition(expeditionId) {
     return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/cancel/`, {
         method: 'POST'
+    });
+}
+
+function deleteExpedition(expeditionId) {
+    return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/delete/`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        }
     });
 }
 
@@ -104,13 +112,12 @@ function getFinding(id) {
 }
 
 function createFinding(findingData) {
+    const isForm = findingData instanceof FormData;
     return fetchFromApi(API_BASE_URL, 'findings/', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(findingData)
-    })
+        headers: isForm ? {} : { 'Content-Type': 'application/json' },
+        body: isForm ? findingData : JSON.stringify(findingData)
+    });
 }
 
 function deleteFinding(findingId) {
@@ -271,7 +278,7 @@ export {
 
     getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition,
 
-    cancelExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
+    cancelExpedition, deleteExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
     getMember, getMe, getMembers,
 
     getCardsCatalogue, createTrade, acceptTrade, rejectTrade, declineTrade,

@@ -38,6 +38,7 @@ class ExpeditionTests(APITestCase):
         self.leave_url = reverse("expedition-leave", args=[self.expedition.id])
         self.comment_url = reverse("expedition-comment", args=[self.expedition.id])
         self.cancel_url = reverse("expedition-cancel", args=[self.expedition.id])
+        self.delete_url = reverse("expedition-delete", args=[self.expedition.id])
 
     def test_list_expeditions(self):
         self.assertEqual(self.client.get(self.list_url).status_code, status.HTTP_403_FORBIDDEN)
@@ -117,3 +118,12 @@ class ExpeditionTests(APITestCase):
         response = self.client.post(self.cancel_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["status"], Status.CANCELLED)
+
+    def test_delete_expedition(self):
+        self.client.force_authenticate(user=self.user)
+        self.assertEqual(self.client.delete(self.delete_url).status_code, status.HTTP_403_FORBIDDEN)
+
+        self.client.force_authenticate(user=self.leader)
+        response = self.client.delete(self.delete_url)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Expedition.objects.filter(id=self.expedition.id).exists())
