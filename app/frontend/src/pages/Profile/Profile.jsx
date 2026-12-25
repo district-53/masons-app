@@ -249,11 +249,11 @@ function Profile() {
                                 Edit Profile
                             </Button>
                         </>
-                    ) : (
+                    ) : user?.collection_visible ? (
                         <Button type="button" className="profile-btn profile-btn--primary" onClick={handleOpenTradeRequest}>
                             Send trade request
                         </Button>
-                    )}
+                    ) : null}
                 </div>
             </section>
 
