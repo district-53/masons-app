@@ -370,3 +370,51 @@
   flex-direction: column;
   gap: 12px;
 }
+
+/* Trade modal */
+.trade-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trade-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.trade-card-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-parchment);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.trade-card-option:hover {
+  border-color: var(--border-brass);
+}
+
+.trade-card-option--selected {
+  border-color: var(--accent-brass);
+  background-color: var(--accent-brass-muted);
+}
+
+.trade-card-rarity {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-graphite);
+}

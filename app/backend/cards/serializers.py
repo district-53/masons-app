@@ -114,6 +114,9 @@ class TradeRequestSerializer(serializers.ModelSerializer):
         items = trade_request.trade_items.filter(offered=False)
         return TradeItemSerializer(items, many=True, context=self.context).data
 
+    sender_name = serializers.CharField(source='sender.username', read_only=True)
+    receiver_name = serializers.CharField(source='receiver.username', read_only=True)
+
     class Meta:
         model = TradeRequest
         fields = [
@@ -124,6 +127,8 @@ class TradeRequestSerializer(serializers.ModelSerializer):
             "accepted",
             "sender_items",
             "receiver_items",
+            "sender_name",
+            "receiver_name",
         ]
         read_only_fields = ["id", "created_at"]
 

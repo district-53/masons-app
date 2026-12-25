@@ -182,6 +182,76 @@ function getCardsCatalogue() {
     return fetchFromApi(API_BASE_URL, 'cards');
 }
 
+function createTrade(tradeData) {
+    return fetchFromApi(API_BASE_URL, 'trade/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify(tradeData),
+    });
+}
+
+function acceptTrade(tradeId) {
+    return fetchFromApi(API_BASE_URL, `trade/${tradeId}/accept/`, {
+        method: 'POST',
+        credentials: 'include',
+    });
+}
+
+function rejectTrade(tradeId) {
+    return fetchFromApi(API_BASE_URL, `trade/${tradeId}/reject/`, {
+        method: 'POST',
+        credentials: 'include',
+    });
+}
+
+function declineTrade(tradeId) {
+    return fetchFromApi(API_BASE_URL, `trade/${tradeId}/decline/`, {
+        method: 'POST',
+        credentials: 'include',
+    });
+}
+
+// Trades
+
+function getTradeRequests() {
+    return fetchFromApi(API_BASE_URL, 'trades/', {
+        credentials: 'include',
+    });
+}
+
+function acceptTradeRequest(tradeRequestId) {
+    return fetchFromApi(API_BASE_URL, `trades/${tradeRequestId}/accept/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+    });
+}
+
+function rejectTradeRequest(tradeRequestId) {
+    return fetchFromApi(API_BASE_URL, `trades/${tradeRequestId}/reject/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+    });
+}
+
+function declineTradeRequest(tradeRequestId) {
+    return fetchFromApi(API_BASE_URL, `trades/${tradeRequestId}/decline/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+    });
+}
+
 // Balance
 
 function getBalance() {
@@ -204,9 +274,11 @@ export {
     cancelExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
     getMember, getMe, getMembers,
 
-    getCardsCatalogue,
+    getCardsCatalogue, createTrade, acceptTrade, rejectTrade, declineTrade,
 
     getBalance, getBalanceHistory,
+
+    getTradeRequests,
 
     createInvite, checkInvite, register
 };

@@ -57,7 +57,7 @@ def get_profile(request, member_id):
     member = get_object_or_404(Member, id=member_id)
     data = MemberSerializer(member).data
     if member != request.user:
-        for field in ["email", "gets_news", "collection_visible"]:
+        for field in ["email", "gets_news"]:
             data.pop(field)
         if not member.collection_visible:
             data["cards"] = []
