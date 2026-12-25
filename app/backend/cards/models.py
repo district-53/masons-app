@@ -23,9 +23,8 @@ class Card(models.Model):
     name = models.CharField(max_length=64, unique=True)
     description = models.TextField()
     rarity = models.CharField(max_length=16, choices=Rarity)
-    picture = models.CharField(max_length=100)
+    picture = models.FileField(upload_to="cards/", blank=True)
     type = models.CharField(max_length=16, choices=CardType, default=CardType.CREATURE)
-    # stats for creatures, a boost for the other types
     attack = models.PositiveSmallIntegerField(default=0)
     health = models.PositiveSmallIntegerField(default=0)
     story = models.TextField(blank=True)
