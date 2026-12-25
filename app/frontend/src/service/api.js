@@ -200,8 +200,8 @@ export {
     login, logout, editProfile,
 
     getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition,
-    cancelExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
 
+    cancelExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
     getMember, getMe, getMembers,
 
     getCardsCatalogue,
