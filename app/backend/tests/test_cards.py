@@ -44,26 +44,22 @@ class CardsAndCollectionTests(APITestCase):
         Participant.objects.create(expedition=self.expedition, member=self.leader)
         Participant.objects.create(expedition=self.expedition, member=self.member)
 
-    def test_finish_gives_each_participant_one_card(self):
-        self.client.force_authenticate(user=self.leader)
-        url = reverse("expedition-finish", args=[self.expedition.id])
-        response = self.client.post(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["status"], Status.FINISHED)
-        self.assertEqual(response.data["rewards_count"], 2)
-        self.assertEqual(CollectionItem.objects.filter(expedition=self.expedition).count(), 2)
-
     def test_cannot_get_two_cards_for_one_expedition(self):
         reward_expedition_participants(self.expedition)
         second = reward_expedition_participants(self.expedition)
         self.assertEqual(len(second), 0)
         self.assertEqual(CollectionItem.objects.filter(expedition=self.expedition).count(), 2)
 
-    def test_only_leader_can_finish(self):
+    def test_expired_expedition_finishes_and_gives_each_participant_one_card(self):
+        self.expedition.ends_at = timezone.now() - timedelta(minutes=1)
+        self.expedition.save(update_fields=["ends_at"])
+
         self.client.force_authenticate(user=self.member)
-        url = reverse("expedition-finish", args=[self.expedition.id])
-        response = self.client.post(url)
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        response = self.client.get(reverse("expedition-detail", args=[self.expedition.id]))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["status"], Status.FINISHED)
+        self.assertEqual(CollectionItem.objects.filter(expedition=self.expedition).count(), 2)
 
     def test_card_list_returns_cards(self):
         self.client.force_authenticate(user=self.member)

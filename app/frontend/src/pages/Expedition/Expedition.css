@@ -95,6 +95,12 @@
     border: 1px solid var(--border-wax, rgba(140, 45, 45, 0.55));
 }
 
+.expedition-status--full {
+    color: #e07b7b;
+    background-color: var(--status-restricted-bg, rgba(140, 45, 45, 0.16));
+    border: 1px solid var(--border-wax, rgba(140, 45, 45, 0.55));
+}
+
 .expedition-title {
     margin: 0;
     font-family: var(--font-display, Georgia, serif);
