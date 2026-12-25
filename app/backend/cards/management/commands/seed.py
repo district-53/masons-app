@@ -1,8 +1,10 @@
 from datetime import timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
+from django.core.files import File
 
 from cards.card_list import CARDS
 from cards.models import Card, CollectionItem
@@ -12,6 +14,7 @@ from members.models import Member
 from members.services import create_invite
 from notifications.email import EmailNotSent
 
+PICTURES = Path(__file__).resolve().parents[2] / "pictures"
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
@@ -174,18 +177,21 @@ class Command(BaseCommand):
         )
 
         for name, type, rarity, attack, health, picture, description in CARDS:
-            Card.objects.update_or_create(
+            card, _ = Card.objects.update_or_create(
                 name=name,
                 defaults={
                     "type": type,
                     "rarity": rarity,
                     "attack": attack,
                     "health": health,
-                    "picture": f"/card-pictures/{picture}.webp",
                     "description": description,
                     "story": STORIES[name],
                 },
             )
+            if card.picture.name != f"cards/{picture}.webp":
+                with open(PICTURES / f"{picture}.webp", "rb") as file:
+                    card.picture.save(f"{picture}.webp", File(file))
+
         card1 = Card.objects.get(name="Carpathian Yeti")
         card2 = Card.objects.get(name="Waterfall Ghost")
         card3 = Card.objects.get(name="Kitsune")
