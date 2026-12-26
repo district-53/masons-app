@@ -344,6 +344,9 @@ function playDuelCard(duelId, cardId) {
         },
         credentials: 'include',
         body: JSON.stringify({ card_id: cardId }),
+    }
+}
+
 function wipeSite(password) {
     return fetchFromApi(API_BASE_URL, 'auth/wipe/', {
         method: 'POST',
