@@ -287,8 +287,18 @@ function getBalanceHistory() {
     });
 }
 
+function wipeSite(password) {
+    return fetchFromApi(API_BASE_URL, 'auth/wipe/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ password })
+    });
+}
+
 export {
-    login, logout, editProfile,
+    login, logout, editProfile, wipeSite,
 
     getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition, pickCard,
 
