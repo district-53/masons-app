@@ -273,6 +273,66 @@ function getBalanceHistory() {
     });
 }
 
+function getMemberCollection(memberId) {
+    return fetchFromApi(API_BASE_URL, `members/${memberId}/collection/`, {
+        credentials: 'include',
+    });
+}
+
+// Duels
+
+function listDuels() {
+    return fetchFromApi(API_BASE_URL, 'duels/', {
+        credentials: 'include',
+    });
+}
+
+function getDuel(duelId) {
+    return fetchFromApi(API_BASE_URL, `duels/${duelId}/`, {
+        credentials: 'include',
+    });
+}
+
+function createDuel(opponentId, cardIds) {
+    return fetchFromApi(API_BASE_URL, 'duels/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ opponent_id: opponentId, card_ids: cardIds }),
+    });
+}
+
+function acceptDuel(duelId, cardIds) {
+    return fetchFromApi(API_BASE_URL, `duels/${duelId}/accept/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ card_ids: cardIds }),
+    });
+}
+
+function declineDuel(duelId) {
+    return fetchFromApi(API_BASE_URL, `duels/${duelId}/decline/`, {
+        method: 'POST',
+        credentials: 'include',
+    });
+}
+
+function playDuelCard(duelId, cardId) {
+    return fetchFromApi(API_BASE_URL, `duels/${duelId}/play/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ card_id: cardId }),
+    });
+}
+
 export {
     login, logout, editProfile,
 
@@ -281,11 +341,13 @@ export {
     cancelExpedition, deleteExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
     getMember, getMe, getMembers,
 
-    getCardsCatalogue, createTrade, acceptTrade, rejectTrade, declineTrade,
+    getCardsCatalogue, getMemberCollection, createTrade, acceptTrade, rejectTrade, declineTrade,
 
     getBalance, getBalanceHistory,
 
     getTradeRequests,
+
+    listDuels, getDuel, createDuel, acceptDuel, declineDuel, playDuelCard,
 
     createInvite, checkInvite, register
 };

@@ -25,3 +25,6 @@ app/frontend/coverage
 
 # production
 app/frontend/build
+
+#static
+app/backend/media

@@ -1,0 +1,321 @@
+.duel-arena {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.duel-arena__topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.duel-arena__back {
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.85;
+}
+
+.duel-arena__round-badge {
+    font-weight: 700;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(245, 185, 66, 0.2);
+    border: 1px solid rgba(245, 185, 66, 0.6);
+}
+
+.duel-arena__score {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 1rem;
+}
+
+/* Hearthstone-inspired tabletop board */
+.hs-board {
+    position: relative;
+    border-radius: 22px;
+    padding: 1.5rem 1.25rem;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(168, 121, 63, 0.42), rgba(43, 29, 17, 0.95) 75%);
+    border: 4px solid #7c582b;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65), 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 620px;
+}
+
+.hs-player-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.hs-hero-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    background: rgba(20, 14, 9, 0.85);
+    border: 2px solid #9d7340;
+    font-weight: 700;
+}
+
+.hs-hero-badge--me {
+    border-color: #f5b942;
+}
+
+.hs-hero-badge__score {
+    background: #f5b942;
+    color: #1c1309;
+    border-radius: 999px;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+}
+
+.hs-opponent-hand {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+}
+
+.hs-opponent-hand__card {
+    margin: 0 -10px;
+}
+
+.hs-card-back {
+    width: 68px;
+    height: 98px;
+    border-radius: 10px;
+    border: 2px solid #c9974c;
+    background: linear-gradient(145deg, #3c2512, #1b1109);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.hs-card-back--slot {
+    width: 148px;
+    height: 210px;
+}
+
+.hs-card-back__crest {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #f5b942;
+    color: #f5b942;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.hs-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+}
+
+.hs-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.hs-slot__label {
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.hs-slot__empty {
+    width: 148px;
+    height: 210px;
+    border-radius: 12px;
+    border: 2px dashed rgba(245, 185, 66, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    opacity: 0.65;
+}
+
+.hs-vs {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #f5b942;
+    min-width: 110px;
+    text-align: center;
+}
+
+.hs-vs__result {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.55);
+    font-size: 0.95rem;
+}
+
+/* Cards */
+.hs-card {
+    position: relative;
+    width: 148px;
+    height: 210px;
+    border-radius: 12px;
+    border: 2px solid #c9974c;
+    background: linear-gradient(180deg, #2d2116, #18110b);
+    color: #fff;
+    padding: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.hs-card:disabled {
+    cursor: default;
+}
+
+.hs-card__img {
+    width: 100%;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.hs-card__rarity {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+}
+
+.hs-card__name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.15;
+}
+
+.hs-card__power {
+    font-size: 0.7rem;
+    color: #f5b942;
+    font-weight: 700;
+}
+
+.hs-card__stats {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0.2rem;
+}
+
+.hs-stat {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.hs-stat--atk {
+    background: #d9822b;
+    color: #fff;
+}
+
+.hs-stat--hp {
+    background: #b83232;
+    color: #fff;
+}
+
+/* Player fanned hand */
+.hs-hand {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    min-height: 225px;
+    padding-top: 1rem;
+}
+
+.hs-hand__item {
+    margin: 0 -12px;
+    transition: transform 0.2s ease, z-index 0.2s ease;
+    transform-origin: bottom center;
+}
+
+.hs-hand__item:hover {
+    transform: translateY(-28px) scale(1.1) rotate(0deg) !important;
+    z-index: 10;
+}
+
+.hs-status-hint {
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+/* Animations */
+@keyframes hsPlayIn {
+    0% { transform: translateY(40px) scale(0.85); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes hsRevealFlip {
+    0% { transform: perspective(600px) rotateY(90deg); opacity: 0.4; }
+    100% { transform: perspective(600px) rotateY(0deg); opacity: 1; }
+}
+
+.hs-card--play-in {
+    animation: hsPlayIn 0.35s ease-out;
+}
+
+.hs-card--reveal {
+    animation: hsRevealFlip 0.45s ease-out;
+}
+
+.hs-card--win {
+    border-color: #4ade80;
+    box-shadow: 0 0 22px rgba(74, 222, 128, 0.7);
+}
+
+.hs-card--lose {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+}
+
+.hs-card--draw {
+    border-color: #f5b942;
+}
+
+.duel-winner-banner {
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: 14px;
+    background: rgba(245, 185, 66, 0.14);
+    border: 2px solid #f5b942;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}

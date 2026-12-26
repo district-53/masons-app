@@ -2,7 +2,7 @@ import './App.css';
 
 import Navbar from './components/Navbar/Navbar';
 
-import { Home, Authorization, AuthorizationCode, Registration, MapPage, Profile, Expedition, Cards, Search, NotFound } from './pages/index.js';
+import { Home, Authorization, AuthorizationCode, Registration, MapPage, Profile, Expedition, Cards, Duels, DuelBoard, Search, NotFound } from './pages/index.js';
 
 import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
 
@@ -46,6 +46,8 @@ function App() {
             <Route path="/profile/:id?" element={<Profile />} />
             <Route path="/expedition/:id" element={<Expedition />} />
             <Route path="/cards" element={<Cards />} />
+            <Route path="/duels" element={<Duels />} />
+            <Route path="/duels/:id" element={<DuelBoard />} />
             <Route path="/search" element={<Search />} />
           </Route>
           <Route path="/authorization" element={<Authorization />} />

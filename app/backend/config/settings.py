@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'gate',
     'notifications',
     'findings',
+    'duels',
 ]
 
 AUTH_USER_MODEL = 'members.Member'

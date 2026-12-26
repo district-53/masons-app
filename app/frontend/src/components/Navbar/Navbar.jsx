@@ -30,6 +30,9 @@ function Navbar() {
           <NavLink to="/cards" className={linkClass}>
             Cards
           </NavLink>
+          <NavLink to="/duels" className={linkClass}>
+            Duels
+          </NavLink>
           <NavLink to="/map" className={linkClass}>
             Map
           </NavLink>

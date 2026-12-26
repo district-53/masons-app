@@ -117,9 +117,9 @@
   color: var(--text-parchment);
 }
 
-.profile-btn--secondary:hover {
+.profile-btn--secondary:hover:not(:disabled) {
   border-color: var(--border-brass);
-  color: var(--accent-brass);
+  color: var(--bg-obsidian);
 }
 
 .profile-grid {
