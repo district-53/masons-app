@@ -9,6 +9,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from gate.permissions import HasGatePass
 from gate.services import pass_invite_id
 from members.balance import give_login_coins
+from members.wipe import wipe_everything
 
 from .serializers import (
     DeleteAccountSerializer,
@@ -80,5 +81,16 @@ class MeView(APIView):
         s.is_valid(raise_exception=True)
         with transaction.atomic():
             request.user.delete()
+        logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class WipeView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        s = DeleteAccountSerializer(data=request.data, context={"request": request})
+        s.is_valid(raise_exception=True)
+        wipe_everything()
         logout(request)
         return Response(status=status.HTTP_204_NO_CONTENT)

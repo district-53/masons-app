@@ -6,6 +6,7 @@ import Expedition from "./Expedition.jsx";
 import GameCard from "../../components/GameCard/GameCard.jsx";
 import Invite from "./Invite.jsx";
 import Balance from "./Balance.jsx";
+import Compromised from "./Compromised.jsx";
 import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
 import {createTrade, editProfile, getMember, leaveBrotherhood} from "../../service/api.js";
 import {formatDate} from "../../utils/formatters.js";
@@ -84,6 +85,7 @@ function Profile() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isInviteOpen, setIsInviteOpen] = useState(false);
     const [isLeaveOpen, setIsLeaveOpen] = useState(false);
+    const [isCompromisedOpen, setIsCompromisedOpen] = useState(false);
     const [isTradeRequestOpen, setIsTradeRequestOpen] = useState(false);
 
     const [firstname, setFirstname] = useState('');
@@ -312,8 +314,11 @@ function Profile() {
                                 Edit Profile
                             </Button>
                             <Button type="button" className="profile-btn profile-btn--danger" onClick={() => setIsLeaveOpen(true)}>
-    Leave the brotherhood
-</Button>
+                                Leave the brotherhood
+                            </Button>
+                            <Button type="button" className="profile-btn profile-btn--danger" onClick={() => setIsCompromisedOpen(true)}>
+                                Compromised
+                            </Button>
                         </>
                     ) : user?.collection_visible ? (
                         <Button type="button" className="profile-btn profile-btn--primary" onClick={handleOpenTradeRequest}>
@@ -404,8 +409,9 @@ function Profile() {
                 </aside>
             </div>
             <Invite isOpen={isInviteOpen} onClose={() => setIsInviteOpen(false)} />
-            {currentUser && (<LeaveBrotherhood isOpen={isLeaveOpen} onClose={() => setIsLeaveOpen(false)} />
-)}
+                {currentUser && (<LeaveBrotherhood isOpen={isLeaveOpen} onClose={() => setIsLeaveOpen(false)} />
+            )}
+            <Compromised isOpen={isCompromisedOpen} onClose={() => setIsCompromisedOpen(false)} />
             <Modal
                 title="Edit Profile"
                 isOpen={isModalOpen}
