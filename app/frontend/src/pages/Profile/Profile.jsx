@@ -335,9 +335,9 @@ function Profile() {
                         </div>
                         {user?.cards?.length ? (
                             <div className="profile-cards-grid">
-                                {user.cards.map((card) => (
+                                {user.cards.map((card, index) => (
                                     <GameCard
-                                        key={card.id}
+                                        key={index}
                                         name={card.name}
                                         picture={card.imageUrl}
                                         rarity={card.rarity}

@@ -5,6 +5,9 @@ import { formatDate } from '../../utils/formatters.js';
 const REASONS = {
     start: 'Welcome coins',
     daily: 'Daily login',
+    invest: 'Paid for an expedition',
+    refund: 'Returned coins',
+    reward: 'Expedition reward',
 };
 
 function Balance() {

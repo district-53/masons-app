@@ -30,7 +30,7 @@ def change_balance(member, amount, reason):
 def give_login_coins(member):
     lock_member(member)
     changes = member.balance_changes
-    if not changes.exists():
+    if not changes.filter(reason=BalanceReason.START).exists():
         change_balance(member, START_COINS, BalanceReason.START)
     elif not changes.filter(reason=BalanceReason.DAILY, created_at__date=timezone.localdate()).exists():
         change_balance(member, DAILY_COINS, BalanceReason.DAILY)

@@ -71,4 +71,4 @@ class MemberListSerializer(serializers.ModelSerializer):
 class BalanceChangeSerializer(serializers.ModelSerializer):
     class Meta:
         model = BalanceChange
-        fields = ["amount", "reason", "created_at"]
+        fields = ["id", "amount", "reason", "created_at"]

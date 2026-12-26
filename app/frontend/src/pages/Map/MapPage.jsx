@@ -106,6 +106,7 @@ function MapPage() {
     const [expeditionStartDate, setExpeditionStartDate] = useState('');
     const [expeditionEndDate, setExpeditionEndDate] = useState('');
     const [expeditionParticipants, setExpeditionParticipants] = useState(0);
+    const [expeditionInvestment, setExpeditionInvestment] = useState(10);
     const [expeditionPhoto, setExpeditionPhoto] = useState(null);
 
     const [findingTitle, setFindingTitle] = useState('');
@@ -210,8 +211,8 @@ function MapPage() {
 
         if (!expeditionStartDate) {
             errors.push("Start date is required.");
-        } else if (expeditionStartDate < new Date().toISOString().slice(0, 10)) {
-            errors.push("Start date cannot be in the past.");
+        } else if (expeditionStartDate <= new Date().toISOString().slice(0, 10)) {
+            errors.push("Start date must be tomorrow or later.");
         }
 
         if (!expeditionEndDate) {
@@ -220,12 +221,16 @@ function MapPage() {
             errors.push("End date cannot be in the past.");
         }
 
-        if (expeditionEndDate && expeditionStartDate > expeditionEndDate) {
-            errors.push("Start date cannot be after end date.");
+        if (expeditionEndDate && expeditionStartDate >= expeditionEndDate) {
+            errors.push("End date must be after start date.");
         }
 
         if (!expeditionParticipants || expeditionParticipants <= 0) {
             errors.push("Number of participants must be greater than 0.");
+        }
+
+        if (expeditionInvestment < 10) {
+            errors.push("Invest at least 10 coins.");
         }
 
         if (errors.length > 0) {
@@ -242,6 +247,7 @@ function MapPage() {
             formData.append('starts_at', expeditionStartDate);
             formData.append('ends_at', expeditionEndDate);
             formData.append('max_members', expeditionParticipants);
+            formData.append('investment', expeditionInvestment);
             formData.append('latitude', Number(customPin.lat.toFixed(6)));
             formData.append('longitude', Number(customPin.lng.toFixed(6)));
             if (expeditionPhoto) {
@@ -270,8 +276,8 @@ function MapPage() {
             setCustomPin(null);
             setExpeditions((prev) => [...prev, createdExpedition]);
             setSelected(createdExpedition);
-        } catch {
-            setFormError('Failed to create expedition. Please try again.');
+        } catch (err) {
+            setFormError(err.message);  // for example "Not enough coins."
         }
     }
 
@@ -471,6 +477,15 @@ function MapPage() {
                         onChange={(e) => setExpeditionParticipants(e.target.value)}
                     />
 
+                    <Input
+                        id={"investment"}
+                        type={"number"}
+                        min={"10"}
+                        label={"Your investment, coins"}
+                        hint={"You get it back plus 20% when the expedition ends"}
+                        value={expeditionInvestment}
+                        onChange={(e) => setExpeditionInvestment(e.target.value)}
+                    />
                     <div className="ui-field">
                         <label className="ui-field__label" htmlFor="expedition-photo">
                             Photo (optional)
