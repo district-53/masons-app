@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { getExpedition } from '../../service/api.js';
@@ -10,10 +10,11 @@ import { getPinIcon, TYPE_STYLES } from '../../config/mapConfig.js';
 import { formatDate } from '../../utils/formatters.js';
 import Rewards from './Rewards.jsx';
 import { Button, Input } from "../../components/ui/index.js";
-import { joinExpedition, leaveExpedition, pickCard, getMe, cancelExpedition, commentOnExpedition } from "../../service/api.js";
+import { joinExpedition, leaveExpedition, pickCard, getMe, cancelExpedition, deleteExpedition, commentOnExpedition } from "../../service/api.js";
 
 function Expedition() {
     const { id } = useParams();
+    const navigate = useNavigate();
     const [expedition, setExpedition] = useState(null);
     const [currentUserId, setCurrentUserId] = useState(null);
     const [joined, setJoined] = useState(false);
@@ -80,6 +81,15 @@ function Expedition() {
         }
     }
 
+    async function handleDeleteExpedition(expeditionId) {
+        if (!window.confirm('Are you sure you want to delete this expedition?')) return;
+        deleteExpedition(expeditionId)
+            .then(() => {
+                navigate('/map');
+            })
+            .catch((err) => setError('Error: ' + err.message));
+    }
+
     async function handleAddComment(e) {
         e.preventDefault();
         const text = commentText.trim();
@@ -131,18 +141,33 @@ function Expedition() {
                         <p className="expedition-description">
                             {expedition.description || 'No description provided.'}
                         </p>
+                        {expedition.photo && (
+                            <img
+                                src={expedition.photo}
+                                alt={expedition.title}
+                                style={{ width: '100%', maxWidth: '480px', maxHeight: '300px', objectFit: 'cover', borderRadius: '8px', marginTop: '12px' }}
+                            />
+                        )}
                     </div>
 
                     <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
                         {isLeader ? (
-                            isActive && (
+                            <>
+                                {isActive && (
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => runAction(() => cancelExpedition(id))}
+                                    >
+                                        Cancel
+                                    </Button>
+                                )}
                                 <Button
                                     variant="secondary"
-                                    onClick={() => runAction(() => cancelExpedition(id))}
+                                    onClick={() => handleDeleteExpedition(expedition.id)}
                                 >
-                                    Cancel
+                                    Delete
                                 </Button>
-                            )
+                            </>
                         ) : joined ? (
                             <Button
                                 variant="secondary"

@@ -3,7 +3,7 @@ import { getRarityStyle } from '../../config/rarityConfig.js';
 import './GameCard.css';
 
 // Front: picture and stats. Back: description and story. A click flips the card.
-function GameCard({ name, picture, rarity, type, attack, health, description, story }) {
+function GameCard({ name, picture, rarity, type, attack, health, description, story, copies }) {
     const [isFlipped, setIsFlipped] = useState(false);
     const isCreature = type === 'creature';
     const plus = isCreature ? '' : '+';
@@ -18,6 +18,7 @@ function GameCard({ name, picture, rarity, type, attack, health, description, st
             <span className="game-card__front" aria-hidden={isFlipped}>
                 <img className="game-card__picture" src={picture} alt={name} loading="lazy" />
                 <span className="game-card__rarity" style={getRarityStyle(rarity)}>{rarity}</span>
+                {copies > 0 && <span className="game-card__copies">×{copies}</span>}
 
                 <span className="game-card__name">{name}</span>
                 <span className="game-card__type">

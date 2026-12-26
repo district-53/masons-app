@@ -45,6 +45,7 @@ class ExpeditionSerializer(serializers.ModelSerializer):
             "id",
             "leader",
             "leader_username",
+            "photo",
             "title",
             "description",
             "kind",

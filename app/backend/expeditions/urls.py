@@ -7,6 +7,7 @@ from .views import (
     LeaveExpeditionView,
     GetExpeditionDetailView,
     PickCardView,
+    DeleteExpeditionView,
 )
 
 urlpatterns = [
@@ -16,5 +17,6 @@ urlpatterns = [
     path("<int:pk>/leave/", LeaveExpeditionView.as_view(), name="expedition-leave"),
     path("<int:pk>/cancel/", CancelExpeditionView.as_view(), name="expedition-cancel"),
     path("<int:pk>/pick/", PickCardView.as_view(), name="expedition-pick"),
+    path("<int:pk>/delete/", DeleteExpeditionView.as_view(), name="expedition-delete"),
     path("<int:pk>/comments/", ExpeditionCommentView.as_view(), name="expedition-comment"),
 ]
