@@ -43,7 +43,7 @@ def get_my_balance(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def get_my_balance_history(request):
-    changes = request.user.balance_changes.order_by("-created_at")
+    changes = request.user.balance_changes.order_by("-id")[:10]
     return Response(BalanceChangeSerializer(changes, many=True).data)
 
 @api_view(["GET"])

@@ -61,6 +61,9 @@ class Invite(models.Model):
 class BalanceReason(models.TextChoices):
     START = "start"
     DAILY = "daily"
+    INVEST = "invest"
+    REFUND = "refund"
+    REWARD = "reward"
 
 
 class BalanceChange(models.Model):

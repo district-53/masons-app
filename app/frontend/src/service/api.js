@@ -61,9 +61,23 @@ function createExpedition(expeditionData) {
     });
 }
 
-function joinExpedition(expeditionId) {
+function joinExpedition(expeditionId, investment) {
     return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/join/`, {
-        method: 'POST'
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ investment })
+    });
+}
+
+function pickCard(expeditionId, rewardCardId) {
+    return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/pick/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ reward_card: rewardCardId })
     });
 }
 
@@ -276,7 +290,7 @@ function getBalanceHistory() {
 export {
     login, logout, editProfile,
 
-    getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition,
+    getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition, pickCard,
 
     cancelExpedition, deleteExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
     getMember, getMe, getMembers,
