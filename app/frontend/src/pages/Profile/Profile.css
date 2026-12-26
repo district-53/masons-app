@@ -122,6 +122,18 @@
   color: var(--accent-brass);
 }
 
+.profile-btn--danger {
+  background-color: var(--bg-elevated);
+  border: 1px solid rgba(201, 92, 82, 0.45);
+  color: #d9776c;
+}
+
+.profile-btn--danger:hover {
+  background-color: rgba(201, 92, 82, 0.12);
+  border-color: #c95c52;
+  color: #e8968c;
+}
+
 .profile-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
@@ -344,6 +356,7 @@
 
   .profile-actions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .profile-btn {

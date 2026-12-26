@@ -1,4 +1,5 @@
 from django.contrib.auth import login, logout, update_session_auth_hash
+from django.db import transaction
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, status
@@ -9,7 +10,13 @@ from gate.permissions import HasGatePass
 from gate.services import pass_invite_id
 from members.balance import give_login_coins
 
-from .serializers import LoginSerializer, MemberSerializer, RegisterSerializer, EditSerializer
+from .serializers import (
+    DeleteAccountSerializer,
+    EditSerializer,
+    LoginSerializer,
+    MemberSerializer,
+    RegisterSerializer,
+)
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
@@ -67,3 +74,11 @@ class MeView(APIView):
         if s.validated_data.get("password"):
             update_session_auth_hash(request, request.user)
         return Response(MemberSerializer(request.user).data)
+
+    def delete(self, request):
+        s = DeleteAccountSerializer(data=request.data, context={"request": request})
+        s.is_valid(raise_exception=True)
+        with transaction.atomic():
+            request.user.delete()
+        logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
