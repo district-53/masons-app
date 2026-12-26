@@ -303,3 +303,18 @@ export {
 
     createInvite, checkInvite, register
 };
+
+export async function leaveBrotherhood(password) {
+    const response = await fetch('/api/auth/me/', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken') || '',
+         },
+        credentials: 'include',
+        body: JSON.stringify({ password }),
+    });
+    if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.detail || data.message || 'Failed to leave the brotherhood');
+    }
+}
