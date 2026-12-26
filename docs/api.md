@@ -255,6 +255,88 @@ type: creature, weapon, equipment, buff
 attack and health are stats for creatures and a boost for all other types.
 The story is not here, only in the member's profile, so members read it when they get the card.
 
+## Duels
+
+GET /api/duels/
+Requires login. Returns duels where the logged-in member is the challenger or opponent, newest first.
+200: list of duel summary objects:
+`[{"id": 1, "challenger": 1, "challenger_name": "string", "opponent": 2, "opponent_name": "string", "status": "pending", "total_rounds": 5, "current_round": 1, "challenger_score": 0, "opponent_score": 0, "winner": null, "winner_name": null, "created_at": "ISO-8601", "finished_at": null}]`
+status: `pending`, `active`, `finished`, `cancelled`
+403: not logged in
+
+POST /api/duels/
+Requires login and X-CSRFToken. Creates a pending duel against `opponent_id` with a deck of 5 distinct cards owned by the logged-in user. Both players must have at least 5 cards in their collection.
+Body: `{"opponent_id": 2, "card_ids": [1, 2, 3, 4, 5]}`
+201: duel detail object (summary fields plus `my_hand`, `opponent_cards_left`, and `rounds`)
+400: validation error (missing/invalid `opponent_id` or `card_ids`, self-duel, fewer than 5 cards in either collection, duplicate cards, or cards not owned by the challenger)
+403: not logged in or missing CSRF token
+404: opponent not found
+
+GET /api/duels/<duel_id>/
+Requires login. Only participants (`challenger` or `opponent`) can view the duel.
+200: duel detail object:
+```json
+{
+  "id": 1,
+  "challenger": 1,
+  "challenger_name": "string",
+  "opponent": 2,
+  "opponent_name": "string",
+  "status": "active",
+  "total_rounds": 5,
+  "current_round": 1,
+  "challenger_score": 0,
+  "opponent_score": 0,
+  "winner": null,
+  "winner_name": null,
+  "created_at": "ISO-8601",
+  "finished_at": null,
+  "my_hand": [
+    {"card": {"id": 1, "name": "Kitsune", "description": "string", "rarity": "rare", "picture": "/card-pictures/kitsune.webp", "type": "creature", "attack": 6, "health": 4}, "played_round": null}
+  ],
+  "opponent_cards_left": 5,
+  "rounds": [
+    {
+      "round_number": 1,
+      "challenger_card": null,
+      "opponent_card": null,
+      "challenger_played": false,
+      "opponent_played": false,
+      "winner": null,
+      "winner_name": null,
+      "resolved": false
+    }
+  ]
+}
+```
+Until a round is resolved, each player can only see their own played card in `rounds`; the opponent's card stays `null` while `challenger_played` / `opponent_played` indicates whether they have played.
+403: not logged in
+404: duel not found or user is not a participant
+
+POST /api/duels/<duel_id>/accept/
+Requires login and X-CSRFToken. Only the challenged opponent can accept a pending duel.
+Body: `{"card_ids": [6, 7, 8, 9, 10]}`
+200: updated duel detail object (`status`: `"active"`)
+400: validation error (not the opponent, duel is not pending, invalid `card_ids`, fewer than 5 cards, duplicate cards, or cards not owned by the opponent)
+403: not logged in or missing CSRF token
+404: duel not found
+
+POST /api/duels/<duel_id>/decline/
+Requires login and X-CSRFToken. Either participant can decline/cancel a pending duel.
+Body: empty
+200: updated duel summary object (`status`: `"cancelled"`, `finished_at` set)
+400: validation error (not a participant or duel is not pending)
+403: not logged in or missing CSRF token
+404: duel not found
+
+POST /api/duels/<duel_id>/play/
+Requires login and X-CSRFToken. Plays one unused card from the member's duel deck for the current round. When both participants play a card in a round, the round resolves automatically: higher `attack + health` wins (ties broken by higher `attack`, otherwise draw). After round `total_rounds`, the duel becomes `finished` and `winner` is set (or `null` on a tie).
+Body: `{"card_id": 1}`
+200: updated duel detail object
+400: validation error (missing `card_id`, duel is not active, not a participant, card not in duel deck, card already played, or already played a card this round)
+403: not logged in or missing CSRF token
+404: duel not found
+
 ## Emails / Notifications
 
 Templates currently in the backend:
