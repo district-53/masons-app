@@ -344,7 +344,7 @@ function playDuelCard(duelId, cardId) {
         },
         credentials: 'include',
         body: JSON.stringify({ card_id: cardId }),
-    }
+    })
 }
 
 function wipeSite(password) {
