@@ -8,8 +8,9 @@ import { Alert, Card } from '../../components/ui';
 import './Expedition.css';
 import { getPinIcon, TYPE_STYLES } from '../../config/mapConfig.js';
 import { formatDate } from '../../utils/formatters.js';
-import { Button } from "../../components/ui/index.js";
-import { joinExpedition, leaveExpedition, getMe, cancelExpedition, deleteExpedition, commentOnExpedition } from "../../service/api.js";
+import Rewards from './Rewards.jsx';
+import { Button, Input } from "../../components/ui/index.js";
+import { joinExpedition, leaveExpedition, pickCard, getMe, cancelExpedition, deleteExpedition, commentOnExpedition } from "../../service/api.js";
 
 function Expedition() {
     const { id } = useParams();
@@ -17,6 +18,9 @@ function Expedition() {
     const [expedition, setExpedition] = useState(null);
     const [currentUserId, setCurrentUserId] = useState(null);
     const [joined, setJoined] = useState(false);
+
+    const [investment, setInvestment] = useState(10);
+    const [actionError, setActionError] = useState(null);
 
     const [commentText, setCommentText] = useState('');
     const [commentError, setCommentError] = useState(null);
@@ -64,41 +68,17 @@ function Expedition() {
         );
     }
 
-    async function handleJoinExpedition(expeditionId) {
-        joinExpedition(expeditionId)
-            .then((data) => {
-                setJoined(true);
-                setExpedition((prev) => ({
-                    ...prev,
-                    status: data.status ?? prev.status,
-                    participants_count: data.participants_count ?? prev.participants_count + 1,
-                }));
-            })
-            .catch((err) => setError('Error: ' + err.message));
-    }
-
-    async function handleLeaveExpedition(expeditionId) {
-        leaveExpedition(expeditionId)
-            .then((data) => {
-                setJoined(false);
-                setExpedition((prev) => ({
-                    ...prev,
-                    status: data.status ?? prev.status,
-                    participants_count: data.participants_count ?? prev.participants_count - 1,
-                }));
-            })
-            .catch((err) => setError('Error: ' + err.message));
-    }
-
-    async function handleCancelExpedition(expeditionId) {
-        cancelExpedition(expeditionId)
-            .then((data) => {
-                setExpedition((prev) => ({
-                    ...prev,
-                    status: data.status,
-                }));
-            })
-            .catch((err) => setError('Error: ' + err.message));
+    // does the action, then loads the expedition again to show the new state
+    async function runAction(action) {
+        setActionError(null);
+        try {
+            await action();
+            const data = await getExpedition(id);
+            setExpedition(data);
+            setJoined(data.joined);
+        } catch (err) {
+            setActionError(err.message);
+        }
     }
 
     async function handleDeleteExpedition(expeditionId) {
@@ -130,6 +110,7 @@ function Expedition() {
     const statusKey = (expedition.status || 'open').toLowerCase();
     const isLeader = currentUserId != null && expedition.leader === currentUserId;
     const isActive = statusKey === 'open' || statusKey === 'full';
+    const hasStarted = new Date(expedition.starts_at) <= new Date();
     const typeStyle = TYPE_STYLES[expedition.kind] || TYPE_STYLES.other;
     const hasCoords = expedition.latitude != null && expedition.longitude != null;
     const lat = hasCoords ? Number(expedition.latitude) : 0;
@@ -175,7 +156,7 @@ function Expedition() {
                                 {isActive && (
                                     <Button
                                         variant="secondary"
-                                        onClick={() => handleCancelExpedition(expedition.id)}
+                                        onClick={() => runAction(() => cancelExpedition(id))}
                                     >
                                         Cancel
                                     </Button>
@@ -191,24 +172,42 @@ function Expedition() {
                             <Button
                                 variant="secondary"
                                 className="expedition-join-button"
-                                disabled={!isActive}
-                                onClick={() => handleLeaveExpedition(expedition.id)}
+                                disabled={!isActive || hasStarted}
+                                onClick={() => runAction(() => leaveExpedition(id))}
                             >
                                 Leave
                             </Button>
                         ) : (
-                            <Button
-                                variant="primary"
-                                className="expedition-join-button"
-                                disabled={statusKey !== 'open'}
-                                onClick={() => handleJoinExpedition(expedition.id)}
-                            >
-                                Join Expedition
-                            </Button>
+                            <div className="expedition-join">
+                                <Input
+                                    id="investment"
+                                    type="number"
+                                    min="10"
+                                    label="Investment, coins"
+                                    value={investment}
+                                    onChange={(e) => setInvestment(e.target.value)}
+                                />
+                                <Button
+                                    variant="primary"
+                                    className="expedition-join-button"
+                                    disabled={statusKey !== 'open' || hasStarted}
+                                    onClick={() => runAction(() => joinExpedition(id, investment))}
+                                >
+                                    Join Expedition
+                                </Button>
+                            </div>
                         )}
                     </div>
                 </div>
             </Card>
+
+            {actionError && <Alert msg={actionError} type="warning" />}
+
+            <Rewards
+                expedition={expedition}
+                currentUserId={currentUserId}
+                onPick={(rewardCardId) => runAction(() => pickCard(id, rewardCardId))}
+            />
 
             <div className="expedition-layout">
                 <div className="expedition-details-grid">

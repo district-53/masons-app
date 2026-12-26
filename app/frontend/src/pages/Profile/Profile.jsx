@@ -10,6 +10,68 @@ import {Modal, Input, Button, Checkbox, Alert, Tooltip} from "../../components/u
 import {createTrade, editProfile, getMember} from "../../service/api.js";
 import {formatDate} from "../../utils/formatters.js";
 
+function LeaveBrotherhood({ isOpen, onClose }) {
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+
+    const navigate = useNavigate();
+
+    function handleClose() {
+        if (submitting) return;
+        setPassword('');
+        setError(null);
+        onClose();
+    }
+
+    function handleSubmit(event) {
+        event.preventDefault();
+        if (submitting) return;
+
+        if (!password) {
+            setError('Password is required');
+            return;
+        }
+
+        setError(null);
+        setSubmitting(true);
+
+        leaveBrotherhood(password)
+            .then(() => {
+                navigate('/authorization', { replace: true });
+            })
+            .catch((err) => {
+                setError('Error: ' + err.message);
+                setSubmitting(false);
+            });
+    }
+
+    return (
+        <Modal title="Leave the brotherhood" isOpen={isOpen} onClose={handleClose}>
+            <form className="profile-modal-form" onSubmit={handleSubmit}>
+                <p>Are you sure you want to leave the brotherhood? Enter your password to confirm.</p>
+                <Input
+                    id="leavePassword"
+                    type="password"
+                    label="Password"
+                    placeholder="password"
+                    mono
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                />
+                {error && (<Alert msg={error} type="warning" />)}
+                <Button type="button" className="profile-btn profile-btn--secondary" onClick={handleClose} disabled={submitting}>
+                    Cancel
+                </Button>
+                <Button type="submit" className="profile-btn profile-btn--danger" disabled={submitting}>
+                    {submitting ? 'Leaving...' : 'Leave the brotherhood'}
+                </Button>
+            </form>
+        </Modal>
+    );
+}
+
 function Profile() {
     const { currentUser: me } = useOutletContext() || {};
     const navigate = useNavigate();
@@ -22,6 +84,8 @@ function Profile() {
     const [success, setSuccess] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isInviteOpen, setIsInviteOpen] = useState(false);
+    const [isLeaveOpen, setIsLeaveOpen] = useState(false);
+    const [isCompromisedOpen, setIsCompromisedOpen] = useState(false);
     const [isTradeRequestOpen, setIsTradeRequestOpen] = useState(false);
 
     const [firstname, setFirstname] = useState('');
@@ -250,6 +314,12 @@ function Profile() {
                             <Button type="button" className="profile-btn profile-btn--primary" onClick={handleEditProfile}>
                                 Edit Profile
                             </Button>
+                            <Button type="button" className="profile-btn profile-btn--danger" onClick={() => setIsLeaveOpen(true)}>
+                                Leave the brotherhood
+                            </Button>
+                            <Button type="button" className="profile-btn profile-btn--danger" onClick={() => setIsCompromisedOpen(true)}>
+                                Compromised
+                            </Button>
                         </>
                     ) : (
                         <>
@@ -287,9 +357,9 @@ function Profile() {
                         </div>
                         {user?.cards?.length ? (
                             <div className="profile-cards-grid">
-                                {user.cards.map((card) => (
+                                {user.cards.map((card, index) => (
                                     <GameCard
-                                        key={card.id}
+                                        key={index}
                                         name={card.name}
                                         picture={card.imageUrl}
                                         rarity={card.rarity}
@@ -356,6 +426,9 @@ function Profile() {
                 </aside>
             </div>
             <Invite isOpen={isInviteOpen} onClose={() => setIsInviteOpen(false)} />
+                {currentUser && (<LeaveBrotherhood isOpen={isLeaveOpen} onClose={() => setIsLeaveOpen(false)} />
+            )}
+            <Compromised isOpen={isCompromisedOpen} onClose={() => setIsCompromisedOpen(false)} />
             <Modal
                 title="Edit Profile"
                 isOpen={isModalOpen}

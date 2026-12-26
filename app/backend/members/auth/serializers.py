@@ -131,3 +131,13 @@ class EditSerializer(serializers.ModelSerializer):
             instance.save(update_fields=["password"])
 
         return instance
+
+class DeleteAccountSerializer(serializers.Serializer):
+    password = serializers.CharField(
+        write_only=True, trim_whitespace=False, style={"input_type": "password"}
+    )
+
+    def validate_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("Password is incorrect.")
+        return value

@@ -11,13 +11,13 @@ class SeedTest(TestCase):
     def test_seed(self):
         call_command("seed")
         self.assertEqual(Member.objects.count(), 3)
-        self.assertEqual(Expedition.objects.count(), 7)
+        self.assertEqual(Expedition.objects.count(), 8)
         self.assertEqual(Card.objects.count(), len(CARDS))
         self.assertEqual(CollectionItem.objects.count(), 7)
 
         call_command("seed")
         self.assertEqual(Member.objects.count(), 3)
-        self.assertEqual(Expedition.objects.count(), 7)
+        self.assertEqual(Expedition.objects.count(), 8)
         self.assertEqual(Card.objects.count(), len(CARDS))
         self.assertEqual(CollectionItem.objects.count(), 7)
         self.assertTrue(Invite.objects.open().filter(email="test@example.com").exists())

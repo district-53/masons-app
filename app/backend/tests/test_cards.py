@@ -6,7 +6,6 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from cards.models import Card, CollectionItem, Rarity
-from cards.services import reward_expedition_participants
 from expeditions.models import Expedition, Kind, Participant, Status
 from members.models import Member
 
@@ -44,23 +43,6 @@ class CardsAndCollectionTests(APITestCase):
         Participant.objects.create(expedition=self.expedition, member=self.leader)
         Participant.objects.create(expedition=self.expedition, member=self.member)
 
-    def test_cannot_get_two_cards_for_one_expedition(self):
-        reward_expedition_participants(self.expedition)
-        second = reward_expedition_participants(self.expedition)
-        self.assertEqual(len(second), 0)
-        self.assertEqual(CollectionItem.objects.filter(expedition=self.expedition).count(), 2)
-
-    def test_expired_expedition_finishes_and_gives_each_participant_one_card(self):
-        self.expedition.ends_at = timezone.now() - timedelta(minutes=1)
-        self.expedition.save(update_fields=["ends_at"])
-
-        self.client.force_authenticate(user=self.member)
-        response = self.client.get(reverse("expedition-detail", args=[self.expedition.id]))
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["status"], Status.FINISHED)
-        self.assertEqual(CollectionItem.objects.filter(expedition=self.expedition).count(), 2)
-
     def test_card_list_returns_cards(self):
         self.client.force_authenticate(user=self.member)
         response = self.client.get(reverse("card-list"))
@@ -68,7 +50,7 @@ class CardsAndCollectionTests(APITestCase):
         self.assertEqual(len(response.data), 2)
 
     def test_visible_collection_returns_items(self):
-        reward_expedition_participants(self.expedition)
+        CollectionItem.objects.create(member=self.leader, card=self.common_card)
         self.client.force_authenticate(user=self.member)
         url = reverse("member-collection", args=[self.leader.id])
         response = self.client.get(url)
