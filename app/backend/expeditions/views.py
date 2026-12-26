@@ -102,12 +102,15 @@ class PickCardView(APIView):
 
 class DeleteExpeditionView(APIView):
     def delete(self, request, pk):
+        services.update_expeditions()
         expedition = get_object_or_404(Expedition, pk=pk)
         if expedition.leader != request.user:
             return Response(
                 {"detail": "Only the leader can delete this expedition."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        if expedition.status in services.ACTIVE:
+            services.cancel_expedition(pk, request.user)
         if expedition.photo:
             expedition.photo.delete(save=False)
         expedition.delete()

@@ -4,7 +4,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from members.balance import change_balance
+from members.balance import change_balance, get_balance
 from members.models import BalanceReason, Member
 from expeditions.models import Comment, Expedition, Kind, Participant, Status
 
@@ -129,3 +129,11 @@ class ExpeditionTests(APITestCase):
         response = self.client.delete(self.delete_url)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Expedition.objects.filter(id=self.expedition.id).exists())
+
+    def test_delete_returns_coins(self):
+        self.client.force_authenticate(user=self.user)
+        self.client.post(self.join_url, {"investment": 30})
+
+        self.client.force_authenticate(user=self.leader)
+        self.client.delete(self.delete_url)
+        self.assertEqual(get_balance(self.user), 100)
