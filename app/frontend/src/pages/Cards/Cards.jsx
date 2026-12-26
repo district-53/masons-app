@@ -1,27 +1,31 @@
-import React, {useEffect} from "react";
+import React, { useEffect, useState } from 'react';
 import './Cards.css';
 
-import { getCardsCatalogue } from "../../service/api.js";
-import { useState } from "react";
-import Loader from "../../components/Loader/Loader.jsx";
-import {Alert} from "../../components/ui/index.js";
-import { getRarityStyle } from "../../config/rarityConfig.js";
+import { getCardsCatalogue, getMe } from '../../service/api.js';
+import Loader from '../../components/Loader/Loader.jsx';
+import GameCard from '../../components/GameCard/GameCard.jsx';
+import { Alert, Button } from '../../components/ui/index.js';
+
+const FILTERS = ['all', 'common', 'rare', 'epic', 'legendary'];
 
 function Cards() {
     const [cards, setCards] = useState([]);
+    const [filter, setFilter] = useState('all');
 
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        getCardsCatalogue()
-            .then(data => {
-                setCards(data);
+        Promise.all([getCardsCatalogue(), getMe()])
+            .then(([allCards, me]) => {
+                // add to every card how many copies the member has, and the story if he has it
+                setCards(allCards.map((card) => {
+                    const copies = me.cards.filter((myCard) => myCard.id === card.id);
+                    return { ...card, copies: copies.length, story: copies[0]?.story };
+                }));
                 setIsLoading(false);
             })
-            .catch(error => {
-                setError(error.message);
-            });
+            .catch((error) => setError(error.message));
     }, []);
 
     if (error) {
@@ -32,46 +36,40 @@ function Cards() {
         return <Loader msg="Loading cards..." />;
     }
 
+    const owned = cards.filter((card) => card.copies > 0);
+    const shown = cards.filter((card) => filter === 'all' || card.rarity === filter);
+
     return (
         <section className="cards-page">
             <header className="cards-header">
                 <div className="cards-header-text">
-                    <h1 className="cards-title">Cards Catalogue</h1>
-                    <p className="cards-subtitle">Explore all collectible cards</p>
+                    <h1 className="cards-title">Card Glossary</h1>
+                    <p className="cards-subtitle">Go on expeditions to win the grey cards</p>
                 </div>
-                <span className="cards-count">{cards.length}</span>
+                <span className="cards-count">{owned.length} / {cards.length} cards</span>
             </header>
 
-            {cards.length === 0 ? (
-                <p className="cards-empty">No cards available yet.</p>
-            ) : (
-                <div className="cards-grid">
-                    {cards.map(card => (
-                        <article className="catalogue-card" key={card.id}>
-                            <div className="catalogue-card-media">
-                                <img
-                                    src={card.picture}
-                                    alt={card.name}
-                                    className="catalogue-card-img"
-                                    loading="lazy"
-                                />
-                                {card.rarity && (
-                                    <span
-                                        className="catalogue-card-rarity"
-                                        style={getRarityStyle(card.rarity)}
-                                    >
-                                        {card.rarity}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="catalogue-card-body">
-                                <h2 className="catalogue-card-name">{card.name}</h2>
-                                <p className="catalogue-card-desc">{card.description}</p>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-            )}
+            <div className="cards-filters">
+                {FILTERS.map((name) => (
+                    <Button
+                        key={name}
+                        size="sm"
+                        variant={filter === name ? 'primary' : 'secondary'}
+                        aria-pressed={filter === name}
+                        onClick={() => setFilter(name)}
+                    >
+                        {name}
+                    </Button>
+                ))}
+            </div>
+
+            <div className="cards-grid">
+                {shown.map((card) => (
+                    <div key={card.id} className={card.copies ? '' : 'cards-item--missing'}>
+                        <GameCard {...card} />
+                    </div>
+                ))}
+            </div>
         </section>
     );
 }

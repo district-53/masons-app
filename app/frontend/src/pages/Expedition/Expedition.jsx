@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { getExpedition } from '../../service/api.js';
@@ -8,13 +8,18 @@ import { Alert, Card } from '../../components/ui';
 import './Expedition.css';
 import { getPinIcon, TYPE_STYLES } from '../../config/mapConfig.js';
 import { formatDate } from '../../utils/formatters.js';
-import {Button} from "../../components/ui/index.js";
-import { joinExpedition, leaveExpedition } from "../../service/api.js";
+import { Button } from "../../components/ui/index.js";
+import { joinExpedition, leaveExpedition, getMe, cancelExpedition, deleteExpedition, commentOnExpedition } from "../../service/api.js";
 
 function Expedition() {
     const { id } = useParams();
+    const navigate = useNavigate();
     const [expedition, setExpedition] = useState(null);
+    const [currentUserId, setCurrentUserId] = useState(null);
     const [joined, setJoined] = useState(false);
+
+    const [commentText, setCommentText] = useState('');
+    const [commentError, setCommentError] = useState(null);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -23,15 +28,16 @@ function Expedition() {
         setLoading(true);
         setError(null);
 
-        getExpedition(id)
-            .then((data) => {
+        Promise.all([getExpedition(id), getMe()])
+            .then(([data, me]) => {
                 const item = Array.isArray(data) ? data[0] : data;
                 if (!item) {
                     setError('Expedition not found.');
                     return;
                 }
                 setExpedition(item);
-                setJoined(item.joined)
+                setJoined(item.joined);
+                setCurrentUserId(me.id);
             })
             .catch(() => {
                 setError('Failed to load expedition. Please try again later.');
@@ -60,25 +66,70 @@ function Expedition() {
 
     async function handleJoinExpedition(expeditionId) {
         joinExpedition(expeditionId)
-            .then(() => {
+            .then((data) => {
                 setJoined(true);
+                setExpedition((prev) => ({
+                    ...prev,
+                    status: data.status ?? prev.status,
+                    participants_count: data.participants_count ?? prev.participants_count + 1,
+                }));
             })
-            .catch((error) => {
-                setError('Error: ' + error.message);
-            });
+            .catch((err) => setError('Error: ' + err.message));
     }
 
     async function handleLeaveExpedition(expeditionId) {
         leaveExpedition(expeditionId)
-            .then(() => {
+            .then((data) => {
                 setJoined(false);
+                setExpedition((prev) => ({
+                    ...prev,
+                    status: data.status ?? prev.status,
+                    participants_count: data.participants_count ?? prev.participants_count - 1,
+                }));
             })
-            .catch((error) => {
-                setError('Error: ' + error.message);
-            });
+            .catch((err) => setError('Error: ' + err.message));
+    }
+
+    async function handleCancelExpedition(expeditionId) {
+        cancelExpedition(expeditionId)
+            .then((data) => {
+                setExpedition((prev) => ({
+                    ...prev,
+                    status: data.status,
+                }));
+            })
+            .catch((err) => setError('Error: ' + err.message));
+    }
+
+    async function handleDeleteExpedition(expeditionId) {
+        if (!window.confirm('Are you sure you want to delete this expedition?')) return;
+        deleteExpedition(expeditionId)
+            .then(() => {
+                navigate('/map');
+            })
+            .catch((err) => setError('Error: ' + err.message));
+    }
+
+    async function handleAddComment(e) {
+        e.preventDefault();
+        const text = commentText.trim();
+        if (!text) return;
+
+        setCommentError(null);
+        commentOnExpedition(expedition.id, text)
+            .then((newComment) => {
+                setExpedition((prev) => ({
+                    ...prev,
+                    comments: [...(prev.comments || []), newComment],
+                }));
+                setCommentText('');
+            })
+            .catch((err) => setCommentError('Error: ' + err.message));
     }
 
     const statusKey = (expedition.status || 'open').toLowerCase();
+    const isLeader = currentUserId != null && expedition.leader === currentUserId;
+    const isActive = statusKey === 'open' || statusKey === 'full';
     const typeStyle = TYPE_STYLES[expedition.kind] || TYPE_STYLES.other;
     const hasCoords = expedition.latitude != null && expedition.longitude != null;
     const lat = hasCoords ? Number(expedition.latitude) : 0;
@@ -109,16 +160,53 @@ function Expedition() {
                         <p className="expedition-description">
                             {expedition.description || 'No description provided.'}
                         </p>
+                        {expedition.photo && (
+                            <img
+                                src={expedition.photo}
+                                alt={expedition.title}
+                                style={{ width: '100%', maxWidth: '480px', maxHeight: '300px', objectFit: 'cover', borderRadius: '8px', marginTop: '12px' }}
+                            />
+                        )}
                     </div>
-                    {joined ? (
-                        <Button variant="secondary" className="expedition-join-button" onClick={() => handleLeaveExpedition(expedition.id)}>
-                            Leave
-                        </Button>
-                    ) : (
-                        <Button variant="primary" className="expedition-join-button" onClick={() => handleJoinExpedition(expedition.id)}>
-                            Join Expedition
-                        </Button>
-                    )}
+
+                    <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                        {isLeader ? (
+                            <>
+                                {isActive && (
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => handleCancelExpedition(expedition.id)}
+                                    >
+                                        Cancel
+                                    </Button>
+                                )}
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => handleDeleteExpedition(expedition.id)}
+                                >
+                                    Delete
+                                </Button>
+                            </>
+                        ) : joined ? (
+                            <Button
+                                variant="secondary"
+                                className="expedition-join-button"
+                                disabled={!isActive}
+                                onClick={() => handleLeaveExpedition(expedition.id)}
+                            >
+                                Leave
+                            </Button>
+                        ) : (
+                            <Button
+                                variant="primary"
+                                className="expedition-join-button"
+                                disabled={statusKey !== 'open'}
+                                onClick={() => handleJoinExpedition(expedition.id)}
+                            >
+                                Join Expedition
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </Card>
 
@@ -144,9 +232,9 @@ function Expedition() {
 
                     <Card>
                         <div className="expedition-detail">
-                            <span className="expedition-detail__label">Max Members</span>
+                            <span className="expedition-detail__label">Members</span>
                             <span className="expedition-detail__value expedition-detail__mono">
-                                {expedition.max_members ?? '—'}
+                                {expedition.participants_count ?? 0} / {expedition.max_members ?? '∞'}
                             </span>
                         </div>
                     </Card>
@@ -191,6 +279,53 @@ function Expedition() {
                     </Card>
                 )}
             </div>
+
+            <Card title={`Comments (${expedition.comments?.length ?? 0})`}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {(expedition.comments || []).length === 0 ? (
+                        <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px' }}>
+                            No comments yet.
+                        </p>
+                    ) : (
+                        (expedition.comments || []).map((c) => (
+                            <div
+                                key={c.id}
+                                style={{
+                                    padding: '10px 12px',
+                                    backgroundColor: 'var(--bg-elevated)',
+                                    border: '1px solid var(--border-subtle)',
+                                    borderRadius: 'var(--radius-sm)',
+                                }}
+                            >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-graphite)', marginBottom: '4px' }}>
+                                    <span style={{ color: 'var(--accent-brass)' }}>{c.author_username}</span>
+                                    <span>{formatDate(c.created_at)}</span>
+                                </div>
+                                <div style={{ fontSize: '14px', color: 'var(--text-parchment)' }}>
+                                    {c.text}
+                                </div>
+                            </div>
+                        ))
+                    )}
+
+                    <form onSubmit={handleAddComment} style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                        <input
+                            type="text"
+                            placeholder="Write a comment..."
+                            value={commentText}
+                            onChange={(e) => setCommentText(e.target.value)}
+                            maxLength={500}
+                            className="ui-field__input"
+                            style={{ flex: 1 }}
+                        />
+                        <Button type="submit" variant="primary" disabled={!commentText.trim()}>
+                            Post
+                        </Button>
+                    </form>
+
+                    {commentError && <Alert msg={commentError} type="warning" />}
+                </div>
+            </Card>
         </section>
     );
 }

@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import {useNavigate, useOutletContext, useParams} from 'react-router-dom';
 import './Profile.css';
 import Loader from "../../components/Loader/Loader.jsx";
 import Expedition from "./Expedition.jsx";
-import Card from "./Card.jsx";
+import GameCard from "../../components/GameCard/GameCard.jsx";
 import Invite from "./Invite.jsx";
+import Balance from "./Balance.jsx";
 import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
-import {editProfile, getMe, getMember, leaveBrotherhood} from "../../service/api.js";
+import {createTrade, editProfile, getMember, leaveBrotherhood} from "../../service/api.js";
+import {formatDate} from "../../utils/formatters.js";
 
 function LeaveBrotherhood({ isOpen, onClose }) {
     const [password, setPassword] = useState('');
@@ -71,6 +73,8 @@ function LeaveBrotherhood({ isOpen, onClose }) {
 }
 
 function Profile() {
+    const { currentUser: me } = useOutletContext() || {};
+
     const [user, setUser] = useState(null);
     const [currentUser, setCurrentUser] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -80,6 +84,7 @@ function Profile() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isInviteOpen, setIsInviteOpen] = useState(false);
     const [isLeaveOpen, setIsLeaveOpen] = useState(false);
+    const [isTradeRequestOpen, setIsTradeRequestOpen] = useState(false);
 
     const [firstname, setFirstname] = useState('');
     const [lastname, setLastname] = useState('');
@@ -88,6 +93,11 @@ function Profile() {
     const [newPassword, setNewPassword] = useState('');
     const [emailNotifications, setEmailNotifications] = useState(false);
     const [publicCards, setPublicCards] = useState(false);
+
+    const [tradeSenderItems, setTradeSenderItems] = useState([]);
+    const [tradeReceiverItems, setTradeReceiverItems] = useState([]);
+    const [tradeError, setTradeError] = useState(null);
+    const [tradeSuccess, setTradeSuccess] = useState(false);
 
 
     const params = useParams();
@@ -101,6 +111,49 @@ function Profile() {
         setEmailNotifications(user?.gets_news || false);
         setPublicCards(user?.collection_visible || false);
         setIsModalOpen(true);
+    }
+
+    function handleOpenTradeRequest() {
+        setTradeSenderItems([]);
+        setTradeReceiverItems([]);
+        setTradeError(null);
+        setTradeSuccess(false);
+        setIsTradeRequestOpen(true);
+    }
+
+    function handleToggleTradeItem(cardId, setter) {
+        setter((prev) =>
+            prev.includes(cardId) ? prev.filter((id) => id !== cardId) : [...prev, cardId]
+        );
+    }
+
+    function handleSendTrade(event) {
+        event.preventDefault();
+        setTradeError(null);
+        setTradeSuccess(false);
+
+        if (tradeSenderItems.length === 0 || tradeReceiverItems.length === 0) {
+            setTradeError('Select at least one card from both collections.');
+            return;
+        }
+
+        createTrade({
+            receiver: user.id,
+            sender_items: tradeSenderItems,
+            receiver_items: tradeReceiverItems,
+        })
+            .then(() => {
+                setTradeSuccess(true);
+                setTradeSenderItems([]);
+                setTradeReceiverItems([]);
+                setTimeout(() => {
+                    setIsTradeRequestOpen(false);
+                    setTradeSuccess(false);
+                }, 1500);
+            })
+            .catch((error) => {
+                setTradeError('Error: ' + error.message);
+            });
     }
 
     function handleCheckboxMailNotifications() {
@@ -180,19 +233,34 @@ function Profile() {
     useEffect(() => {
         const userId = params.id;
         let isCurrentRequest = true;
-        const request = userId ? getMember(userId) : getMe();
 
-        setCurrentUser(!userId);
+        if (!me) {
+            setLoading(true);
+            return () => {
+                isCurrentRequest = false;
+            };
+        }
+
         setLoading(true);
         setPageError(null);
         setUser(null);
+        setCurrentUser(false);
+
+        const request = userId
+            ? getMember(userId).then((member) => {
+                if (!isCurrentRequest) return;
+                setUser(member);
+                setCurrentUser(
+                    me?.id != null && member?.id != null && String(me.id) === String(member.id)
+                );
+            })
+            : Promise.resolve().then(() => {
+                if (!isCurrentRequest) return;
+                setUser(me);
+                setCurrentUser(true);
+            });
 
         request
-            .then((member) => {
-                if (isCurrentRequest) {
-                    setUser(member);
-                }
-            })
             .catch(() => {
                 if (isCurrentRequest) {
                     setPageError('Failed to load profile. Please try again later.');
@@ -206,7 +274,7 @@ function Profile() {
         return () => {
             isCurrentRequest = false;
         };
-    }, [params.id]);
+    }, [params.id, me]);
 
     if (loading) {
         return (
@@ -221,6 +289,7 @@ function Profile() {
     }
 
     const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username;
+    const canViewCards = currentUser || user?.collection_visible;
 
     return (
         <div className="profile-page">
@@ -234,7 +303,7 @@ function Profile() {
                 </div>
 
                 <div className="profile-actions">
-                    {currentUser && (
+                    {currentUser ? (
                         <>
                             <Button type="button" className="profile-btn profile-btn--secondary" onClick={() => setIsInviteOpen(true)}>
                                 Invite a Brother
@@ -246,7 +315,11 @@ function Profile() {
     Leave the brotherhood
 </Button>
                         </>
-                    )}
+                    ) : user?.collection_visible ? (
+                        <Button type="button" className="profile-btn profile-btn--primary" onClick={handleOpenTradeRequest}>
+                            Send trade request
+                        </Button>
+                    ) : null}
                 </div>
             </section>
 
@@ -256,22 +329,30 @@ function Profile() {
                     <section className="profile-card">
                         <div className="profile-section-header">
                             <h2 className="profile-card-title">Cards</h2>
-                            <span className="profile-count">{user?.cards?.length || 0}</span>
+                            {canViewCards && (
+                                <span className="profile-count">{user?.cards?.length || 0}</span>
+                            )}
                         </div>
                         {user?.cards?.length ? (
                             <div className="profile-cards-grid">
                                 {user.cards.map((card) => (
-                                    <Card
+                                    <GameCard
                                         key={card.id}
                                         name={card.name}
-                                        description={card.description}
-                                        imageUrl={card.imageUrl}
+                                        picture={card.imageUrl}
                                         rarity={card.rarity}
+                                        type={card.type}
+                                        attack={card.attack}
+                                        health={card.health}
+                                        description={card.description}
+                                        story={card.story}
                                     />
                                 ))}
                             </div>
+                        ) : canViewCards ? (
+                            <p className="profile-empty">This user has no cards yet.</p>
                         ) : (
-                            <p className="profile-empty">No cards yet.</p>
+                            <p className="profile-empty">This member hid their collection.</p>
                         )}
                     </section>
 
@@ -298,16 +379,17 @@ function Profile() {
                 </main>
 
                 <aside className="profile-sidebar">
+                    {currentUser && <Balance />}
                     <section className="profile-card">
                         <h2 className="profile-card-title">Activity</h2>
                         <dl className="profile-stats-list">
                             <div className="profile-stat-item">
                                 <dt>Joined At</dt>
-                                <dd className="profile-mono">{user?.joinedAt || '—'}</dd>
+                                <dd className="profile-mono">{formatDate(user?.date_joined || '—')}</dd>
                             </div>
                             <div className="profile-stat-item">
                                 <dt>Last Login</dt>
-                                <dd className="profile-mono">{user?.lastLogin || '—'}</dd>
+                                <dd className="profile-mono">{formatDate(user?.last_login) || '—'}</dd>
                             </div>
                             <div className="profile-stat-item">
                                 <dt>Cards</dt>
@@ -400,6 +482,73 @@ function Profile() {
                     {formError && (<Alert msg={formError} type="warning" />)}
                     {success && (<Alert msg={"Changes saved successfully!"} type="success" />)}
                     <Button type="submit">Save Changes</Button>
+                </form>
+            </Modal>
+            <Modal
+                title="Send trade request"
+                isOpen={isTradeRequestOpen}
+                onClose={() => setIsTradeRequestOpen(false)}
+            >
+                <form className="profile-modal-form" onSubmit={handleSendTrade}>
+                    <div className="trade-section">
+                        <div className="profile-section-header">
+                            <h3 className="profile-card-title">Your cards</h3>
+                            <span className="profile-count">{tradeSenderItems.length} selected</span>
+                        </div>
+                        {me?.cards?.length ? (
+                            <div className="trade-cards-list">
+                                {me.cards.map((card) => {
+                                    const selected = tradeSenderItems.includes(card.id);
+                                    return (
+                                        <button
+                                            key={card.id}
+                                            type="button"
+                                            className={`trade-card-option${selected ? ' trade-card-option--selected' : ''}`}
+                                            onClick={() => handleToggleTradeItem(card.id, setTradeSenderItems)}
+                                        >
+                                            <span>{card.name}</span>
+                                            {card.rarity && <span className="trade-card-rarity">{card.rarity}</span>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className="profile-empty">You have no cards to offer.</p>
+                        )}
+                    </div>
+
+                    <div className="trade-section">
+                        <div className="profile-section-header">
+                            <h3 className="profile-card-title">@{user?.username}&apos;s cards</h3>
+                            <span className="profile-count">{tradeReceiverItems.length} selected</span>
+                        </div>
+                        {!canViewCards ? (
+                            <p className="profile-empty">This member hid their collection.</p>
+                        ) : user?.cards?.length ? (
+                            <div className="trade-cards-list">
+                                {user.cards.map((card) => {
+                                    const selected = tradeReceiverItems.includes(card.id);
+                                    return (
+                                        <button
+                                            key={card.id}
+                                            type="button"
+                                            className={`trade-card-option${selected ? ' trade-card-option--selected' : ''}`}
+                                            onClick={() => handleToggleTradeItem(card.id, setTradeReceiverItems)}
+                                        >
+                                            <span>{card.name}</span>
+                                            {card.rarity && <span className="trade-card-rarity">{card.rarity}</span>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className="profile-empty">This user has no cards yet.</p>
+                        )}
+                    </div>
+
+                    {tradeError && <Alert msg={tradeError} type="warning" />}
+                    {tradeSuccess && <Alert msg="Trade request sent!" type="success" />}
+                    <Button type="submit">Send Trade Request</Button>
                 </form>
             </Modal>
         </div>

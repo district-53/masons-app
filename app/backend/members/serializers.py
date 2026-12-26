@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Invite, Member
+from .models import Invite, Member, BalanceChange
 from django.db.models import Q
 from cards.models import CollectionItem
 from expeditions.models import Expedition
@@ -26,11 +26,15 @@ class MemberCardSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="card.name", read_only=True)
     description = serializers.CharField(source="card.description", read_only=True)
     rarity = serializers.CharField(source="card.rarity", read_only=True)
-    imageUrl = serializers.CharField(source="card.picture", read_only=True)
+    imageUrl = serializers.FileField(source="card.picture", read_only=True)
+    type = serializers.CharField(source="card.type", read_only=True)
+    attack = serializers.IntegerField(source="card.attack", read_only=True)
+    health = serializers.IntegerField(source="card.health", read_only=True)
+    story = serializers.CharField(source="card.story", read_only=True)
 
     class Meta:
         model = CollectionItem
-        fields = ["id", "name", "description", "rarity", "imageUrl"]
+        fields = ["id", "name", "description", "rarity", "imageUrl", "type", "attack", "health", "story"]
 
 
 class MemberExpeditionSerializer(serializers.ModelSerializer):
@@ -50,6 +54,7 @@ class MemberSerializer(serializers.ModelSerializer):
         fields = [
             "id", "username", "email", "first_name", "last_name",
             "gets_news", "collection_visible", "cards", "expeditions",
+            "date_joined", "last_login"
         ]
 
     def get_expeditions(self, member):
@@ -57,3 +62,13 @@ class MemberSerializer(serializers.ModelSerializer):
             Q(leader=member) | Q(participants__member=member)
         ).distinct()
         return MemberExpeditionSerializer(expeditions, many=True).data
+
+class MemberListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Member
+        fields = ["id", "username", "first_name", "last_name"]
+
+class BalanceChangeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BalanceChange
+        fields = ["amount", "reason", "created_at"]

@@ -1,15 +1,20 @@
 from datetime import timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
+from django.core.files import File
 
-from cards.models import Card, CollectionItem, Rarity
+from cards.card_list import CARDS
+from cards.models import Card, CollectionItem
+from cards.stories import STORIES
 from expeditions.models import Expedition, Kind, Status
 from members.models import Member
 from members.services import create_invite
 from notifications.email import EmailNotSent
 
+PICTURES = Path(__file__).resolve().parents[2] / "pictures"
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
@@ -171,32 +176,25 @@ class Command(BaseCommand):
             },
         )
 
-        card1, _ = Card.objects.get_or_create(
-            name="Carpathian Yeti",
-            defaults={
-                "description": "Legendary mountain creature",
-                "rarity": Rarity.LEGENDARY,
-                "picture": "https://static.wikia.nocookie.net/villains/images/0/09/Yeti.jpeg/revision/latest",
-            },
-        )
+        for name, type, rarity, attack, health, picture, description in CARDS:
+            card, _ = Card.objects.update_or_create(
+                name=name,
+                defaults={
+                    "type": type,
+                    "rarity": rarity,
+                    "attack": attack,
+                    "health": health,
+                    "description": description,
+                    "story": STORIES[name],
+                },
+            )
+            if card.picture.name != f"cards/{picture}.webp":
+                with open(PICTURES / f"{picture}.webp", "rb") as file:
+                    card.picture.save(f"{picture}.webp", File(file))
 
-        card2, _ = Card.objects.get_or_create(
-            name="Waterfall Ghost",
-            defaults={
-                "description": "Rare valley spirit",
-                "rarity": Rarity.RARE,
-                "picture": "https://upload.wikimedia.org/wikipedia/en/0/0d/Brown_lady.jpg",
-            },
-        )
-
-        card3, _ = Card.objects.get_or_create(
-            name="Kitsune",
-            defaults={
-                "description": "Japanese fox yokai",
-                "rarity": Rarity.RARE,
-                "picture": "https://upload.wikimedia.org/wikipedia/commons/2/27/Yoshitoshi_-_100_Aspects_of_the_Moon_-_91.jpg",
-            },
-        )
+        card1 = Card.objects.get(name="Carpathian Yeti")
+        card2 = Card.objects.get(name="Waterfall Ghost")
+        card3 = Card.objects.get(name="Kitsune")
 
         CollectionItem.objects.get_or_create(
             expedition=e1,

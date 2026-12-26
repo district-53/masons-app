@@ -1,11 +1,12 @@
 from django.urls import path
 from .views import (
+    CancelExpeditionView,
     ExpeditionCommentView,
     ExpeditionListView,
-    FinishExpeditionView,
     JoinExpeditionView,
     LeaveExpeditionView,
     GetExpeditionDetailView,
+    DeleteExpeditionView,
 )
 
 urlpatterns = [
@@ -13,6 +14,7 @@ urlpatterns = [
     path("<int:pk>/", GetExpeditionDetailView.as_view(), name="expedition-detail"),
     path("<int:pk>/join/", JoinExpeditionView.as_view(), name="expedition-join"),
     path("<int:pk>/leave/", LeaveExpeditionView.as_view(), name="expedition-leave"),
-    path("<int:pk>/finish/", FinishExpeditionView.as_view(), name="expedition-finish"),
+    path("<int:pk>/cancel/", CancelExpeditionView.as_view(), name="expedition-cancel"),
+    path("<int:pk>/delete/", DeleteExpeditionView.as_view(), name="expedition-delete"),
     path("<int:pk>/comments/", ExpeditionCommentView.as_view(), name="expedition-comment"),
 ]

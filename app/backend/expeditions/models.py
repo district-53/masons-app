@@ -2,6 +2,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from members.models import Member
+from config.validators import check_photo
 
 
 class Kind(models.TextChoices):
@@ -16,10 +17,12 @@ class Status(models.TextChoices):
     OPEN = "open"
     FINISHED = "finished"
     CANCELLED = "cancelled"
+    FULL = "full"
 
 
 class Expedition(models.Model):
     leader = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="led_expeditions")
+    photo = models.ImageField(upload_to="expeditions/", blank=True, null=True, validators=[check_photo])
     title = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     kind = models.CharField(max_length=16, choices=Kind, default=Kind.OTHER)
