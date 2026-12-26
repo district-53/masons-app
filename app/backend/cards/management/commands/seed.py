@@ -9,7 +9,7 @@ from django.core.files import File
 from cards.card_list import CARDS
 from cards.models import Card, CollectionItem
 from cards.stories import STORIES
-from expeditions.models import Expedition, Kind, Status
+from expeditions.models import Expedition, Kind, Participant, Status
 from members.models import Member
 from members.services import create_invite
 from notifications.email import EmailNotSent
@@ -175,6 +175,28 @@ class Command(BaseCommand):
                 "max_members": 3,
             },
         )
+
+        # ended an hour ago: it finishes when somebody opens the map, and Owl picks a card first
+        e8, _ = Expedition.objects.get_or_create(
+            title="Night at the Old Mill",
+            defaults={
+                "leader": m1,
+                "description": "Something green looked out of the water",
+                "kind": Kind.CREATURE,
+                "status": Status.OPEN,
+                "latitude": Decimal("49.0275"),
+                "longitude": Decimal("24.3610"),
+                "starts_at": now - timedelta(days=2),
+                "ends_at": now - timedelta(hours=1),
+                "max_members": 5,
+            },
+        )
+        for member, investment in [(m1, 30), (m2, 20), (m3, 10)]:
+            Participant.objects.get_or_create(expedition=e8, member=member, defaults={"investment": investment})
+        for expedition in [e2, e3, e4, e5, e6, e7]:
+            Participant.objects.get_or_create(
+                expedition=expedition, member=expedition.leader, defaults={"investment": 10}
+            )
 
         for name, type, rarity, attack, health, picture, description in CARDS:
             card, _ = Card.objects.update_or_create(

@@ -61,9 +61,23 @@ function createExpedition(expeditionData) {
     });
 }
 
-function joinExpedition(expeditionId) {
+function joinExpedition(expeditionId, investment) {
     return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/join/`, {
-        method: 'POST'
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ investment })
+    });
+}
+
+function pickCard(expeditionId, rewardCardId) {
+    return fetchFromApi(API_BASE_URL, `expeditions/${expeditionId}/pick/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ reward_card: rewardCardId })
     });
 }
 
@@ -330,13 +344,20 @@ function playDuelCard(duelId, cardId) {
         },
         credentials: 'include',
         body: JSON.stringify({ card_id: cardId }),
+function wipeSite(password) {
+    return fetchFromApi(API_BASE_URL, 'auth/wipe/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ password })
     });
 }
 
 export {
-    login, logout, editProfile,
+    login, logout, editProfile, wipeSite,
 
-    getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition,
+    getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition, pickCard,
 
     cancelExpedition, deleteExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
     getMember, getMe, getMembers,
@@ -351,3 +372,18 @@ export {
 
     createInvite, checkInvite, register
 };
+
+export async function leaveBrotherhood(password) {
+    const response = await fetch('/api/auth/me/', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken') || '',
+         },
+        credentials: 'include',
+        body: JSON.stringify({ password }),
+    });
+    if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.detail || data.message || 'Failed to leave the brotherhood');
+    }
+}
