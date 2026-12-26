@@ -44,6 +44,8 @@ class DeleteFindingView(APIView):
                 {"detail": "You do not have permission to delete this finding."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        if finding.photo:
+            finding.photo.delete(save=False)
         finding.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 

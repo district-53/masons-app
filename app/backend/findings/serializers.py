@@ -11,6 +11,7 @@ class FindingSerializer(serializers.ModelSerializer):
             "id",
             "founder",
             "founder_username",
+            "photo",
             "title",
             "description",
             "type",

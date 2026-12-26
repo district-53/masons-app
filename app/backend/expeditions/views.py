@@ -191,6 +191,21 @@ class CancelExpeditionView(APIView):
             status=status.HTTP_200_OK,
         )
 
+
+class DeleteExpeditionView(APIView):
+    def delete(self, request, pk):
+        expedition = get_object_or_404(Expedition, pk=pk)
+        if expedition.leader != request.user:
+            return Response(
+                {"detail": "Only the leader can delete this expedition."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if expedition.photo:
+            expedition.photo.delete(save=False)
+        expedition.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class ExpeditionCommentView(APIView):
     def get(self, request, pk):
         expedition = get_object_or_404(Expedition, pk=pk)

@@ -4,10 +4,10 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './MapPage.css';
 import { Card, Alert } from '../../components/ui';
-import { getExpeditions, createExpedition, getFindingList, createFinding, deleteFinding } from "../../service/api.js";
+import { getExpeditions, createExpedition, deleteExpedition, getFindingList, createFinding, deleteFinding } from "../../service/api.js";
 import Loader from "../../components/Loader/Loader.jsx";
-import {Button, Checkbox, Input, Modal} from "../../components/ui/index.js";
-import {NavLink, useOutletContext, useSearchParams} from "react-router-dom";
+import { Button, Checkbox, Input, Modal } from "../../components/ui/index.js";
+import { NavLink, useOutletContext, useSearchParams } from "react-router-dom";
 import { CUSTOM_PIN_ICON, FINDING_TYPE_STYLES, FINDING_TYPES, getFindingPinIcon, getPinIcon, TYPE_STYLES } from '../../config/mapConfig.js';
 
 const DEFAULT_CENTER = [20, 0];
@@ -106,11 +106,13 @@ function MapPage() {
     const [expeditionStartDate, setExpeditionStartDate] = useState('');
     const [expeditionEndDate, setExpeditionEndDate] = useState('');
     const [expeditionParticipants, setExpeditionParticipants] = useState(0);
+    const [expeditionPhoto, setExpeditionPhoto] = useState(null);
 
     const [findingTitle, setFindingTitle] = useState('');
     const [findingDescription, setFindingDescription] = useState('');
     const [findingType, setFindingType] = useState('unknown');
     const [findingFoundAt, setFindingFoundAt] = useState('');
+    const [findingPhoto, setFindingPhoto] = useState(null);
 
     const [formError, setFormError] = useState(null);
     const [successMessage, setSuccessMessage] = useState(null);
@@ -157,7 +159,7 @@ function MapPage() {
 
     if (loading) {
         return (
-            <Loader msg={"Loading map data..."}/>
+            <Loader msg={"Loading map data..."} />
         );
     }
 
@@ -206,13 +208,13 @@ function MapPage() {
             errors.push("Description is too short.");
         }
 
-        if(!expeditionStartDate) {
+        if (!expeditionStartDate) {
             errors.push("Start date is required.");
         } else if (expeditionStartDate < new Date().toISOString().slice(0, 10)) {
             errors.push("Start date cannot be in the past.");
         }
 
-        if(!expeditionEndDate) {
+        if (!expeditionEndDate) {
             errors.push("End date is required.");
         } else if (expeditionEndDate < new Date().toISOString().slice(0, 10)) {
             errors.push("End date cannot be in the past.");
@@ -233,17 +235,20 @@ function MapPage() {
         setFormError('');
 
         try {
-            const expeditionData = {
-                title: expeditionTitle,
-                description: expeditionDescription,
-                kind: expeditionKind,
-                starts_at: expeditionStartDate,
-                ends_at: expeditionEndDate,
-                max_members: expeditionParticipants,
-                latitude: Number(customPin.lat.toFixed(6)),
-                longitude: Number(customPin.lng.toFixed(6)),
-            };
-            const response = await createExpedition(expeditionData);
+            const formData = new FormData();
+            formData.append('title', expeditionTitle);
+            formData.append('description', expeditionDescription);
+            formData.append('kind', expeditionKind);
+            formData.append('starts_at', expeditionStartDate);
+            formData.append('ends_at', expeditionEndDate);
+            formData.append('max_members', expeditionParticipants);
+            formData.append('latitude', Number(customPin.lat.toFixed(6)));
+            formData.append('longitude', Number(customPin.lng.toFixed(6)));
+            if (expeditionPhoto) {
+                formData.append('photo', expeditionPhoto);
+            }
+
+            const response = await createExpedition(formData);
 
             if (response?.ok === false) {
                 throw new Error('Expedition creation failed.');
@@ -255,11 +260,11 @@ function MapPage() {
             const createdExpedition = {
                 kind: 'other',
                 status: 'open',
-                ...expeditionData,
                 ...createdData,
             };
 
             setShowExpeditionModal(false);
+            setExpeditionPhoto(null);
             setSuccessMessage('Expedition created successfully.');
             setTimeout(() => setSuccessMessage(null), 5000);
             setCustomPin(null);
@@ -296,15 +301,18 @@ function MapPage() {
         }
 
         try {
-            const findingData = {
-                title: findingTitle.trim(),
-                description: findingDescription.trim(),
-                type: findingType,
-                latitude: Number(customPin.lat.toFixed(6)),
-                longitude: Number(customPin.lng.toFixed(6)),
-                found_at: findingFoundAt,
-            };
-            const response = await createFinding(findingData);
+            const formData = new FormData();
+            formData.append('title', findingTitle.trim());
+            formData.append('description', findingDescription.trim());
+            formData.append('type', findingType);
+            formData.append('latitude', Number(customPin.lat.toFixed(6)));
+            formData.append('longitude', Number(customPin.lng.toFixed(6)));
+            formData.append('found_at', findingFoundAt);
+            if (findingPhoto) {
+                formData.append('photo', findingPhoto);
+            }
+
+            const response = await createFinding(formData);
 
             if (response?.ok === false) {
                 throw new Error('Finding creation failed.');
@@ -314,7 +322,6 @@ function MapPage() {
                 ? await response.json()
                 : response;
             const createdFinding = {
-                ...findingData,
                 ...createdData,
             };
 
@@ -323,6 +330,7 @@ function MapPage() {
             setFindingDescription('');
             setFindingType('unknown');
             setFindingFoundAt('');
+            setFindingPhoto(null);
             setSuccessMessage('Finding created successfully.');
             setTimeout(() => setSuccessMessage(null), 5000);
             setCustomPin(null);
@@ -344,6 +352,21 @@ function MapPage() {
             setShowDeleteFindingModal(false);
         } catch {
             setError('Failed to delete finding. Please try again.');
+        }
+    }
+
+    async function handleDeleteExpedition(expeditionId) {
+        if (!window.confirm('Are you sure you want to delete this expedition?')) return;
+        try {
+            const response = await deleteExpedition(expeditionId);
+            if (response?.ok === false) {
+                throw new Error('Expedition deletion failed.');
+            }
+            setExpeditions((prev) => prev.filter((e) => e.id !== expeditionId));
+            setSelected(null);
+            clearSelectParam();
+        } catch {
+            setError('Failed to delete expedition. Please try again.');
         }
     }
 
@@ -375,8 +398,8 @@ function MapPage() {
     return (
         <div className="map-page">
             <Modal title={"Create Expedition"}
-                   isOpen={showExpeditionModal}
-                   onClose={() => setShowExpeditionModal(false)}
+                isOpen={showExpeditionModal}
+                onClose={() => setShowExpeditionModal(false)}
 
             >
                 <form className="map-modal-form" onSubmit={handleCreateExpedition}>
@@ -448,6 +471,26 @@ function MapPage() {
                         onChange={(e) => setExpeditionParticipants(e.target.value)}
                     />
 
+                    <div className="ui-field">
+                        <label className="ui-field__label" htmlFor="expedition-photo">
+                            Photo (optional)
+                        </label>
+                        <input
+                            id="expedition-photo"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="ui-field__input"
+                            onChange={(e) => setExpeditionPhoto(e.target.files[0] || null)}
+                        />
+                        {expeditionPhoto && (
+                            <img
+                                src={URL.createObjectURL(expeditionPhoto)}
+                                alt="Preview"
+                                style={{ width: '100%', maxHeight: '180px', objectFit: 'cover', marginTop: '8px', borderRadius: '6px' }}
+                            />
+                        )}
+                    </div>
+
                     {formError ? (
                         <div className="map-modal-form__error">
                             <Alert msg={formError} type="warning" />
@@ -469,8 +512,8 @@ function MapPage() {
 
 
             <Modal title={"Create Finding"}
-                   isOpen={showFindingModal}
-                   onClose={() => setShowFindingModal(false)}
+                isOpen={showFindingModal}
+                onClose={() => setShowFindingModal(false)}
 
             >
                 <form className="map-modal-form" onSubmit={handleCreateFinding}>
@@ -524,6 +567,26 @@ function MapPage() {
                         onChange={(e) => setFindingFoundAt(e.target.value)}
                     />
 
+                    <div className="ui-field">
+                        <label className="ui-field__label" htmlFor="finding-photo">
+                            Photo (optional)
+                        </label>
+                        <input
+                            id="finding-photo"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="ui-field__input"
+                            onChange={(e) => setFindingPhoto(e.target.files[0] || null)}
+                        />
+                        {findingPhoto && (
+                            <img
+                                src={URL.createObjectURL(findingPhoto)}
+                                alt="Preview"
+                                style={{ width: '100%', maxHeight: '180px', objectFit: 'cover', marginTop: '8px', borderRadius: '6px' }}
+                            />
+                        )}
+                    </div>
+
                     {formError ? (
                         <div className="map-modal-form__error">
                             <Alert msg={formError} type="warning" />
@@ -544,8 +607,8 @@ function MapPage() {
             </Modal>
 
             <Modal title={"Delete Finding"}
-                   isOpen={showDeleteFindingModal}
-                   onClose={() => setShowDeleteFindingModal(false)}
+                isOpen={showDeleteFindingModal}
+                onClose={() => setShowDeleteFindingModal(false)}
             >
                 <h4>Are you sure you want to delete this finding?</h4>
                 <Button onClick={() => handleDeleteFinding(selected?.id)}>Delete</Button>
@@ -716,6 +779,13 @@ function MapPage() {
                                 </button>
                             </div>
                             <h2 className="map-sidebar__title">{selected.title}</h2>
+                            {selected.photo && (
+                                <img
+                                    src={selected.photo}
+                                    alt={selected.title}
+                                    style={{ width: '100%', maxHeight: '200px', objectFit: 'cover', borderRadius: '6px', marginBottom: '8px' }}
+                                />
+                            )}
                             <p className="map-sidebar__desc">{selected.description}</p>
                             <div className="map-sidebar__meta">
                                 {!selected._isFinding && (
@@ -741,12 +811,20 @@ function MapPage() {
                                         <Button variant="primary">View Expedition</Button>
                                     </NavLink>
                                 )}
+                                {!selected._isFinding &&
+                                    currentUser?.id != null &&
+                                    selected.leader != null &&
+                                    String(currentUser.id) === String(selected.leader) && (
+                                        <Button onClick={() => handleDeleteExpedition(selected.id)} variant="secondary">
+                                            Delete Expedition
+                                        </Button>
+                                    )}
                                 {selected._isFinding &&
                                     currentUser?.id != null &&
                                     selected.founder != null &&
                                     String(currentUser.id) === String(selected.founder) && (
-                                    <Button onClick={() => setShowDeleteFindingModal(true)} variant="primary">Delete Finding</Button>
-                                )}
+                                        <Button onClick={() => setShowDeleteFindingModal(true)} variant="primary">Delete Finding</Button>
+                                    )}
                             </div>
                         </aside>
                     )}
