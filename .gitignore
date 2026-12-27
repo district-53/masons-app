@@ -28,3 +28,10 @@ app/frontend/build
 
 #static
 app/backend/media
+
+# SonarQube and coverage reports
+.scannerwork/
+app/backend/.coverage
+app/backend/coverage.xml
+app/backend/media/
+app/mailer/coverage.out
