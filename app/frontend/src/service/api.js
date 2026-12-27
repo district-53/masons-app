@@ -363,6 +363,7 @@ export {
     getExpeditions, getExpedition, createExpedition, joinExpedition, leaveExpedition, pickCard,
 
     cancelExpedition, deleteExpedition, commentOnExpedition, getFinding, getFindingList, createFinding, deleteFinding,
+
     getMember, getMe, getMembers,
 
     getCardsCatalogue, getMemberCollection, createTrade, acceptTrade, rejectTrade, declineTrade,

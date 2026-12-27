@@ -6,8 +6,9 @@ import Expedition from "./Expedition.jsx";
 import GameCard from "../../components/GameCard/GameCard.jsx";
 import Invite from "./Invite.jsx";
 import Balance from "./Balance.jsx";
+import Compromised from "./Compromised.jsx";
 import {Modal, Input, Button, Checkbox, Alert, Tooltip} from "../../components/ui/index.js";
-import {createTrade, editProfile, getMember} from "../../service/api.js";
+import {createTrade, editProfile, getMember, leaveBrotherhood} from "../../service/api.js";
 import {formatDate} from "../../utils/formatters.js";
 
 function LeaveBrotherhood({ isOpen, onClose }) {
