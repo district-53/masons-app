@@ -26,6 +26,8 @@ app/frontend/coverage
 # production
 app/frontend/build
 
+#static
+app/backend/media
 
 # SonarQube and coverage reports
 .scannerwork/

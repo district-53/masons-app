@@ -1,0 +1,187 @@
+.duels-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.duels-page__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.duels-page__subtitle {
+    opacity: 0.8;
+    margin-top: 0.25rem;
+}
+
+.duels-section {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.duels-section:first-of-type {
+    padding-top: 0.25rem;
+}
+
+.duels-section:last-of-type {
+    padding-bottom: 0.25rem;
+    border-bottom: none;
+}
+
+.duels-section h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 0.85rem;
+    letter-spacing: 0.01em;
+}
+
+.duels-empty {
+    margin: 0;
+    padding: 0.95rem 1.1rem;
+    border-radius: 10px;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.03);
+    opacity: 0.78;
+    font-size: 0.92rem;
+    text-align: center;
+}
+
+.duel-badge {
+    font-weight: 700;
+}
+
+.duel-badge--victory {
+    background: rgba(34, 197, 94, 0.18) !important;
+    color: #4ade80 !important;
+    border: 1px solid rgba(74, 222, 128, 0.5) !important;
+}
+
+.duel-badge--defeat {
+    background: rgba(239, 68, 68, 0.18) !important;
+    color: #f87171 !important;
+    border: 1px solid rgba(248, 113, 113, 0.5) !important;
+}
+
+.duel-badge--draw {
+    background: rgba(245, 185, 66, 0.18) !important;
+    color: #f5b942 !important;
+    border: 1px solid rgba(245, 185, 66, 0.5) !important;
+}
+
+.duels-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.duel-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.duel-row__meta {
+    font-size: 0.88rem;
+    opacity: 0.75;
+    margin-top: 0.15rem;
+}
+
+.duel-row__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.duel-picker__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.duel-picker__field select {
+    padding: 0.5rem;
+    border-radius: 6px;
+}
+
+.duel-picker__count {
+    margin-bottom: 0.75rem;
+}
+
+.duel-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.6rem;
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 0.25rem;
+}
+
+.duel-pick-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.45rem;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background: rgba(0, 0, 0, 0.35);
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.duel-pick-card:hover {
+    transform: translateY(-2px);
+}
+
+.duel-pick-card--selected {
+    border-color: #f5b942;
+    box-shadow: 0 0 12px rgba(245, 185, 66, 0.45);
+}
+
+.duel-pick-card img {
+    width: 100%;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.duel-pick-card__rarity {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    padding: 0.1rem 0.35rem;
+    border-radius: 999px;
+}
+
+.duel-pick-card__name {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.duel-pick-card__stats {
+    font-size: 0.72rem;
+    opacity: 0.85;
+}
+
+.duel-picker__footer {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}

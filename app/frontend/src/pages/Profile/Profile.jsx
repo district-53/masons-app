@@ -7,7 +7,7 @@ import GameCard from "../../components/GameCard/GameCard.jsx";
 import Invite from "./Invite.jsx";
 import Balance from "./Balance.jsx";
 import Compromised from "./Compromised.jsx";
-import {Modal, Input, Button, Checkbox, Alert} from "../../components/ui/index.js";
+import {Modal, Input, Button, Checkbox, Alert, Tooltip} from "../../components/ui/index.js";
 import {createTrade, editProfile, getMember, leaveBrotherhood} from "../../service/api.js";
 import {formatDate} from "../../utils/formatters.js";
 
@@ -75,6 +75,7 @@ function LeaveBrotherhood({ isOpen, onClose }) {
 
 function Profile() {
     const { currentUser: me } = useOutletContext() || {};
+    const navigate = useNavigate();
 
     const [user, setUser] = useState(null);
     const [currentUser, setCurrentUser] = useState(false);
@@ -292,6 +293,7 @@ function Profile() {
 
     const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username;
     const canViewCards = currentUser || user?.collection_visible;
+    const canPlay = user?.cards.length >= 5;
 
     return (
         <div className="profile-page">
@@ -320,11 +322,27 @@ function Profile() {
                                 Compromised
                             </Button>
                         </>
-                    ) : user?.collection_visible ? (
-                        <Button type="button" className="profile-btn profile-btn--primary" onClick={handleOpenTradeRequest}>
-                            Send trade request
-                        </Button>
-                    ) : null}
+                    ) : (
+                        <>
+                            <Tooltip
+                                content={!canPlay ? 'This player cannot duel yet (needs at least 5 cards).' : ''}
+                            >
+                                <Button
+                                    type="button"
+                                    className="profile-btn profile-btn--secondary"
+                                    onClick={() => navigate(`/duels?opponent=${user?.id}`)}
+                                    disabled={!canPlay}
+                                >
+                                    Challenge to Duel
+                                </Button>
+                            </Tooltip>
+                            {user?.collection_visible && (
+                                <Button type="button" className="profile-btn profile-btn--primary" onClick={handleOpenTradeRequest}>
+                                    Send trade request
+                                </Button>
+                            )}
+                        </>
+                    )}
                 </div>
             </section>
 

@@ -60,7 +60,7 @@
 
 .ui-btn--secondary:hover:not(:disabled) {
   border-color: var(--border-brass);
-  color: var(--accent-brass-hover);
+  color: var(--bg-obsidian);
 }
 
 .ui-btn--ghost {
