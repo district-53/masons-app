@@ -18,5 +18,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/setupTests.js',
+    coverage: {
+      include: ['src/**/*.{js,jsx}'],
+      reporter: ['text-summary', ['lcovonly', { projectRoot: '../..' }]],
+    },
   },
 });

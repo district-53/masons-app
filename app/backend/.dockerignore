@@ -6,3 +6,6 @@ __pycache__
 *.sqlite3
 .pytest_cache
 tests
+.coverage
+coverage.xml
+media
