@@ -39,7 +39,7 @@ function LeaveBrotherhood({ isOpen, onClose }) {
 
         leaveBrotherhood(password)
             .then(() => {
-                navigate('/authorization', { replace: true });
+                void navigate('/authorization', { replace: true });
             })
             .catch((err) => {
                 setError('Error: ' + err.message);

@@ -21,7 +21,7 @@ function MainLayout() {
                 setCurrentUser(response);
             })
             .catch(() => {
-                navigate('/authorization', { replace: true });
+                void navigate('/authorization', { replace: true });
             });
     }, []);
 

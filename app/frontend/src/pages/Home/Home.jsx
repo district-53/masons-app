@@ -74,7 +74,7 @@ function Home() {
     }, []);
 
     const handleSearch= () => {
-        navigate(`/search?query=${trimmedQuery}`);
+        void navigate(`/search?query=${trimmedQuery}`);
     };
 
     const getInitial = (username = "") => {

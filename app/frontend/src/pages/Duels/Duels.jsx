@@ -72,7 +72,7 @@ function Duels() {
     };
 
     useEffect(() => {
-        loadData();
+        void loadData();
     }, [currentUser?.id]);
 
     useEffect(() => {
@@ -131,11 +131,11 @@ function Duels() {
             if (modalMode === 'create') {
                 const duel = await createDuel(Number(opponentId), selectedCardIds);
                 closeModal();
-                navigate(`/duels/${duel.id}`);
+                void navigate(`/duels/${duel.id}`);
             } else if (modalMode === 'accept' && acceptingDuel) {
                 const duel = await acceptDuel(acceptingDuel.id, selectedCardIds);
                 closeModal();
-                navigate(`/duels/${duel.id}`);
+                void navigate(`/duels/${duel.id}`);
             }
         } catch (err) {
             setError(
@@ -153,7 +153,7 @@ function Duels() {
     const handleDecline = async (duelId) => {
         try {
             await declineDuel(duelId);
-            loadData();
+            await loadData();
         } catch (err) {
             setError(err?.message || 'Failed to decline duel.');
         }
