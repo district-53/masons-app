@@ -57,7 +57,7 @@ function DuelBoard() {
     };
 
     useEffect(() => {
-        fetchDuel();
+        void fetchDuel();
     }, [id]);
 
     useEffect(() => {

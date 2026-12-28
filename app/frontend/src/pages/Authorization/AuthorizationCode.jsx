@@ -49,7 +49,7 @@ function AuthorizationCode() {
       });
 
       if (response.ok) {
-        navigate(`/invite/${invite}`, { replace: true });
+        void navigate(`/invite/${invite}`, { replace: true });
       } else if (response.status === 400) {
         setError('Wrong code. Please try again.');
       } else if (response.status === 404) {

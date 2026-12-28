@@ -85,7 +85,7 @@ function Expedition() {
         if (!window.confirm('Are you sure you want to delete this expedition?')) return;
         deleteExpedition(expeditionId)
             .then(() => {
-                navigate('/map');
+                void navigate('/map');
             })
             .catch((err) => setError('Error: ' + err.message));
     }

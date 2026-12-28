@@ -24,7 +24,7 @@ function Authorization() {
     login(email, password)
         .then(() => {
             setError('');
-            navigate('/profile', { replace: true });
+            void navigate('/profile', { replace: true });
         })
         .catch((error) => {
             setError(error.message);
