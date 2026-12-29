@@ -124,9 +124,9 @@ function Profile() {
         setIsTradeRequestOpen(true);
     }
 
-    function handleToggleTradeItem(cardId, setter) {
+    function handleToggleTradeItem(index, setter) {
         setter((prev) =>
-            prev.includes(cardId) ? prev.filter((id) => id !== cardId) : [...prev, cardId]
+            prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
         );
     }
 
@@ -142,8 +142,8 @@ function Profile() {
 
         createTrade({
             receiver: user.id,
-            sender_items: tradeSenderItems,
-            receiver_items: tradeReceiverItems,
+            sender_items: tradeSenderItems.map((index) => me.cards[index].id),
+            receiver_items: tradeReceiverItems.map((index) => user.cards[index].id),
         })
             .then(() => {
                 setTradeSuccess(true);
@@ -521,14 +521,14 @@ function Profile() {
                         </div>
                         {me?.cards?.length ? (
                             <div className="trade-cards-list">
-                                {me.cards.map((card) => {
-                                    const selected = tradeSenderItems.includes(card.id);
+                                {me.cards.map((card, index) => {
+                                    const selected = tradeSenderItems.includes(index);
                                     return (
                                         <button
-                                            key={card.id}
+                                            key={`${card.id}-${index}`}
                                             type="button"
                                             className={`trade-card-option${selected ? ' trade-card-option--selected' : ''}`}
-                                            onClick={() => handleToggleTradeItem(card.id, setTradeSenderItems)}
+                                            onClick={() => handleToggleTradeItem(index, setTradeSenderItems)}
                                         >
                                             <span>{card.name}</span>
                                             {card.rarity && <span className="trade-card-rarity">{card.rarity}</span>}
@@ -550,14 +550,14 @@ function Profile() {
                             <p className="profile-empty">This member hid their collection.</p>
                         ) : user?.cards?.length ? (
                             <div className="trade-cards-list">
-                                {user.cards.map((card) => {
-                                    const selected = tradeReceiverItems.includes(card.id);
+                                {user.cards.map((card, index) => {
+                                    const selected = tradeReceiverItems.includes(index);
                                     return (
                                         <button
-                                            key={card.id}
+                                            key={`${card.id}-${index}`}
                                             type="button"
                                             className={`trade-card-option${selected ? ' trade-card-option--selected' : ''}`}
-                                            onClick={() => handleToggleTradeItem(card.id, setTradeReceiverItems)}
+                                            onClick={() => handleToggleTradeItem(index, setTradeReceiverItems)}
                                         >
                                             <span>{card.name}</span>
                                             {card.rarity && <span className="trade-card-rarity">{card.rarity}</span>}
