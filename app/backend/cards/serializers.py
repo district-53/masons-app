@@ -1,4 +1,7 @@
+from collections import Counter
+
 from django.db import transaction
+from django.db.models import Count
 from rest_framework import serializers
 
 from .models import Card, CollectionItem, TradeItem, TradeRequest
@@ -62,19 +65,24 @@ class TradeRequestCreateSerializer(serializers.ModelSerializer):
         ):
             cards = attrs[field]
             card_ids = [card.pk for card in cards]
-            if len(card_ids) != len(set(card_ids)):
-                errors[field] = "A card can only be included once."
-                continue
+            requested_counts = Counter(card_ids)
 
-            owned_ids = set(
+            owned_counts = dict(
                 CollectionItem.objects.filter(
-                    member=owner, card_id__in=card_ids
-                ).values_list("card_id", flat=True)
+                    member=owner, card_id__in=requested_counts.keys()
+                )
+                .values("card_id")
+                .annotate(total=Count("id"))
+                .values_list("card_id", "total")
             )
-            missing_ids = sorted(set(card_ids) - owned_ids)
+            missing_ids = sorted(
+                card_id
+                for card_id, qty in requested_counts.items()
+                if owned_counts.get(card_id, 0) < qty
+            )
             if missing_ids:
                 errors[field] = (
-                    f"These cards are not owned by the "
+                    f"These cards are not owned in the requested quantity by the "
                     f"{'sender' if field == 'sender_items' else 'receiver'}: {missing_ids}."
                 )
 
