@@ -8,6 +8,9 @@ updates:
     groups:
       python:
         patterns: ['*']
+    ignore:
+      - dependency-name: django-prometheus
+        versions: ["2.5.0"]
 
   - package-ecosystem: npm
     directory: /app/frontend
