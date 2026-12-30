@@ -4,8 +4,8 @@ django-environ==0.14.0
 Django==6.1.4
 djangorestframework==3.18.3
 gunicorn==27.0.1
-psycopg-binary==3.3.10
-psycopg==3.3.10
+psycopg-binary==3.3.11
+psycopg==3.3.11
 sqlparse==0.6.1
 tzdata==2026.6
 django-prometheus==2.4.0
