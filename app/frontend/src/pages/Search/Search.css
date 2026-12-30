@@ -64,3 +64,10 @@
   color: var(--text-muted);
   font-size: 13px;
 }
+
+.search-results__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

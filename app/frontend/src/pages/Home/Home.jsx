@@ -183,6 +183,7 @@ function Home() {
                                             </p>
                                         )}
                                     </div>
+                                    <Badge variant={member.rank} dot>{member.rank}</Badge>
                                 </div>
                             </div>
                         ))}

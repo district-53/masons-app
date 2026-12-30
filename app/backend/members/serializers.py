@@ -52,7 +52,7 @@ class MemberSerializer(serializers.ModelSerializer):
     class Meta:
         model = Member
         fields = [
-            "id", "username", "email", "first_name", "last_name",
+            "id", "username", "email", "first_name", "last_name", "rank",
             "gets_news", "collection_visible", "cards", "expeditions",
             "date_joined", "last_login"
         ]
@@ -66,7 +66,7 @@ class MemberSerializer(serializers.ModelSerializer):
 class MemberListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Member
-        fields = ["id", "username", "first_name", "last_name"]
+        fields = ["id", "username", "first_name", "last_name", "rank"]
 
 class BalanceChangeSerializer(serializers.ModelSerializer):
     class Meta:

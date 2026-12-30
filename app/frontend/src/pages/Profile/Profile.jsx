@@ -7,7 +7,7 @@ import GameCard from "../../components/GameCard/GameCard.jsx";
 import Invite from "./Invite.jsx";
 import Balance from "./Balance.jsx";
 import Compromised from "./Compromised.jsx";
-import {Modal, Input, Button, Checkbox, Alert, Tooltip} from "../../components/ui/index.js";
+import {Modal, Input, Badge, Button, Checkbox, Alert, Tooltip} from "../../components/ui/index.js";
 import {createTrade, editProfile, getMember, leaveBrotherhood} from "../../service/api.js";
 import {formatDate} from "../../utils/formatters.js";
 
@@ -302,6 +302,7 @@ function Profile() {
                 <div className="profile-identity">
                     <div className="profile-name-row">
                         <h1 className="profile-name">{fullName}</h1>
+                        <Badge variant={user?.rank} dot>{user?.rank}</Badge>
                     </div>
                     <p className="profile-username">@{user?.username}</p>
                 </div>
