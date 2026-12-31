@@ -243,7 +243,7 @@ class Command(BaseCommand):
         exps = (e1, e2, e3, e4, e5)
         for idx, member in enumerate((m1, m2, m3)):
             member_cards = all_cards[idx * 5 : (idx + 1) * 5]
-            for exp, card in zip(exps, member_cards):
+            for exp, card in zip(exps, member_cards, strict=False):
                 CollectionItem.objects.update_or_create(
                     expedition=exp,
                     member=member,
@@ -252,7 +252,7 @@ class Command(BaseCommand):
             balance = get_balance(member)
             if balance < 100:
                 change_balance(member, 100 - balance, BalanceReason.START)
-                                
+
         if not Member.objects.filter(email="test@example.com").exists():
             try:
                 create_invite("test@example.com", m1)
