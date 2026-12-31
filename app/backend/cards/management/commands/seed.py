@@ -10,7 +10,8 @@ from cards.card_list import CARDS
 from cards.models import Card, CollectionItem
 from cards.stories import STORIES
 from expeditions.models import Expedition, Kind, Participant, Status
-from members.models import Member
+from members.balance import change_balance, get_balance
+from members.models import Member, BalanceReason
 from members.services import create_invite
 from notifications.email import EmailNotSent
 
@@ -237,6 +238,21 @@ class Command(BaseCommand):
                 member=m3,
                 defaults={"card": card3},
             )
+
+        all_cards = list(Card.objects.order_by("id"))
+        exps = (e1, e2, e3, e4, e5)
+        for idx, member in enumerate((m1, m2, m3)):
+            member_cards = all_cards[idx * 5 : (idx + 1) * 5]
+            for exp, card in zip(exps, member_cards):
+                CollectionItem.objects.update_or_create(
+                    expedition=exp,
+                    member=member,
+                    defaults={"card": card},
+                )
+            balance = get_balance(member)
+            if balance < 100:
+                change_balance(member, 100 - balance, BalanceReason.START)
+                                
         if not Member.objects.filter(email="test@example.com").exists():
             try:
                 create_invite("test@example.com", m1)
