@@ -50,3 +50,25 @@ class ProfileTests(APITestCase):
             [member["id"] for member in response.data],
             [self.jon.pk, self.ivan.pk],
         )
+
+    def test_new_member_is_bronze(self):
+        self.assertEqual(self.jon.rank, "bronze")
+
+    def test_rank_is_in_the_profile_and_the_members_list(self):
+        self.ivan.rank = "gold"
+        self.ivan.save()
+        self.client.force_authenticate(self.jon)
+
+        profile = self.client.get(f"/api/member/{self.ivan.pk}/")
+        members = self.client.get("/api/members/?search=ivan")
+
+        self.assertEqual(profile.data["rank"], "gold")
+        self.assertEqual(members.data[0]["rank"], "gold")
+
+    def test_member_cannot_change_his_rank(self):
+        self.client.force_authenticate(self.jon)
+
+        self.client.post("/api/auth/me/", {"email": "jon@example.com", "rank": "gold"}, format="json")
+
+        self.jon.refresh_from_db()
+        self.assertEqual(self.jon.rank, "bronze")

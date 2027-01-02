@@ -21,6 +21,15 @@ updates:
       frontend:
         patterns: ['*']
 
+  - package-ecosystem: docker
+    directories: [/app/backend, /app/frontend, /app/mailer]
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      docker:
+        patterns: ['*']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

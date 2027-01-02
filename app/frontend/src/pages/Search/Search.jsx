@@ -2,7 +2,7 @@ import React, {useEffect, useState} from "react";
 import {NavLink, useSearchParams} from "react-router-dom";
 import { getMembers } from "../../service/api.js";
 import Loader from "../../components/Loader/Loader.jsx";
-import {Alert, Button, Card, Input} from "../../components/ui/index.js";
+import {Alert, Badge, Button, Card, Input} from "../../components/ui/index.js";
 import './Search.css';
 const MIN_QUERY_LENGTH = 3;
 
@@ -73,9 +73,12 @@ function Search() {
                     <ul className="search-results">
                         {results.map((member) => (
                             <li key={member.id} className="search-results__item">
-                                <NavLink to={`/profile/${member.id}`}>
-                                    <p className="search-results__name">{member.username}</p>
-                                </NavLink>
+                                <div className="search-results__row">
+                                    <NavLink to={`/profile/${member.id}`}>
+                                        <p className="search-results__name">{member.username}</p>
+                                    </NavLink>
+                                    <Badge variant={member.rank} dot>{member.rank}</Badge>
+                                </div>
                                 {(member.first_name || member.last_name) && (
                                     <p className="search-results__sub">
                                         {[member.first_name, member.last_name].filter(Boolean).join(' ')}

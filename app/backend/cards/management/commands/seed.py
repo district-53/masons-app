@@ -11,7 +11,7 @@ from cards.models import Card, CollectionItem
 from cards.stories import STORIES
 from expeditions.models import Expedition, Kind, Participant, Status
 from members.balance import change_balance, get_balance
-from members.models import Member, BalanceReason
+from members.models import Member, BalanceReason, Rank
 from members.services import create_invite
 from notifications.email import EmailNotSent
 
@@ -27,6 +27,7 @@ class Command(BaseCommand):
                 "username": "ObsidianOwl_01",
                 "first_name": "Oleh",
                 "last_name": "Owl",
+                "rank": Rank.GOLD,
                 "gets_news": True,
                 "collection_visible": True,
                 "is_active": True,
@@ -44,6 +45,7 @@ class Command(BaseCommand):
                 "username": "SilverPinguin_13",
                 "first_name": "Marta",
                 "last_name": "Pinguin",
+                "rank": Rank.SILVER,
                 "gets_news": False,
                 "collection_visible": True,
                 "is_active": True,

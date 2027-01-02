@@ -44,3 +44,21 @@
   border-color: var(--border-wax);
   background-color: var(--status-restricted-bg);
 }
+
+.ui-badge--bronze {
+  color: #d08b5b;
+  border-color: rgba(208, 139, 91, 0.5);
+  background-color: rgba(208, 139, 91, 0.12);
+}
+
+.ui-badge--silver {
+  color: #c5ced9;
+  border-color: rgba(197, 206, 217, 0.5);
+  background-color: rgba(197, 206, 217, 0.12);
+}
+
+.ui-badge--gold {
+  color: #f0c467;
+  border-color: rgba(240, 196, 103, 0.5);
+  background-color: rgba(240, 196, 103, 0.12);
+}
