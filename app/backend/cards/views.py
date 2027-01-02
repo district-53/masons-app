@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
@@ -53,28 +55,32 @@ def accept_trade(request, trade_id):
             )
 
         items = list(trade.trade_items.all())
-        offered_ids = {item.card_id for item in items if item.offered}
-        requested_ids = {item.card_id for item in items if not item.offered}
+        offered_ids = [item.card_id for item in items if item.offered]
+        requested_ids = [item.card_id for item in items if not item.offered]
         collection_items = list(
             CollectionItem.objects.select_for_update()
             .filter(
                 member_id__in=[trade.sender_id, trade.receiver_id],
-                card_id__in=offered_ids | requested_ids,
+                card_id__in=set(offered_ids) | set(requested_ids),
             )
             .order_by("pk")
         )
-        owned_items = {}
+        owned_items = defaultdict(list)
         for collection_item in collection_items:
-            owned_items.setdefault(
-                (collection_item.member_id, collection_item.card_id), collection_item
+            owned_items[(collection_item.member_id, collection_item.card_id)].append(
+                collection_item
             )
 
-        sender_rows = [
-            owned_items.get((trade.sender_id, card_id)) for card_id in offered_ids
-        ]
-        receiver_rows = [
-            owned_items.get((trade.receiver_id, card_id)) for card_id in requested_ids
-        ]
+        sender_rows = []
+        for card_id in offered_ids:
+            available = owned_items[(trade.sender_id, card_id)]
+            sender_rows.append(available.pop(0) if available else None)
+
+        receiver_rows = []
+        for card_id in requested_ids:
+            available = owned_items[(trade.receiver_id, card_id)]
+            receiver_rows.append(available.pop(0) if available else None)
+
         if any(row is None for row in sender_rows + receiver_rows):
             return Response(
                 {

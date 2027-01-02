@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
-import Search from './Search.jsx';
+import Search from './Search';
 import { getMembers } from '../../service/api.js';
 
 vi.mock('../../service/api.js');
@@ -22,11 +22,20 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+test('shows the rank of a member', async () => {
+  getMembers.mockResolvedValue([{ id: 1, username: 'jon', rank: 'silver' }]);
+
+  render(<Search />, { wrapper: MemoryRouter });
+
+  expect(await screen.findByText('silver')).toHaveClass('ui-badge--silver');
+});
+
 test('renders search results with links and full names', async () => {
   getMembers.mockResolvedValue([
     { id: 1, username: 'owl', first_name: 'Night', last_name: 'Owl' },
     { id: 2, username: 'owl2', first_name: '', last_name: '' },
   ]);
+
 
   renderSearch();
 
@@ -81,4 +90,5 @@ test('updates query params when searching with 3+ characters', async () => {
     expect(getMembers).toHaveBeenCalledWith('mason');
   });
   expect(await screen.findByText('Search Results for "mason"')).toBeInTheDocument();
+
 });

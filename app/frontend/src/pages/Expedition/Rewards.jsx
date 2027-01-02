@@ -1,6 +1,6 @@
 import React from 'react';
 import GameCard from '../../components/GameCard/GameCard.jsx';
-import { Button, Card } from '../../components/ui/index.js';
+import { Badge, Button, Card } from '../../components/ui/index.js';
 
 // Who invested how much, and after the end: the cards that members pick one by one
 function Rewards({ expedition, currentUserId, onPick }) {
@@ -11,10 +11,13 @@ function Rewards({ expedition, currentUserId, onPick }) {
     return (
         <Card title="Investments">
             <ol className="rewards-members">
-                {participants.map((participant) => (
-                    <li key={participant.member}>
-                        {participant.username}: {participant.investment} coins
-                        {participant.card_picked && ' (got a card)'}
+                {participants.map((participant, index) => (
+                    <li key={participant.member} className={participant.member === picker ? 'rewards-active' : ''}>
+                        <strong>{index + 1}</strong>
+                        {participant.username}
+                        <Badge variant={participant.rank} dot>{participant.rank}</Badge>
+                        {participant.card_picked && <Badge variant="verified">Got a card</Badge>}
+                        <span className="rewards-coins">{participant.investment} coins</span>
                     </li>
                 ))}
             </ol>

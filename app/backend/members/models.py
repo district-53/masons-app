@@ -6,12 +6,17 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+class Rank(models.TextChoices):
+    BRONZE = "bronze"
+    SILVER = "silver"
+    GOLD = "gold"
 
 class Member(AbstractUser):
     # username, password and the admin fields come from AbstractUser
     email = models.EmailField(unique=True)
     gets_news = models.BooleanField(default=True)  # emails about new expeditions
     collection_visible = models.BooleanField(default=True)  # can others see his cards
+    rank = models.CharField(max_length=6, choices=Rank, default=Rank.BRONZE, db_default=Rank.BRONZE)
 
     USERNAME_FIELD = "email"  # members log in with their email
     REQUIRED_FIELDS = ["username"]

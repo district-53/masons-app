@@ -79,10 +79,11 @@ class ExpeditionSerializer(serializers.ModelSerializer):
 
 class ParticipantSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="member.username", read_only=True)
+    rank = serializers.CharField(source="member.rank", read_only=True)
 
     class Meta:
         model = Participant
-        fields = ["member", "username", "investment", "card_picked"]
+        fields = ["member", "username", "rank", "investment", "card_picked"]
 
 
 class RewardCardSerializer(serializers.ModelSerializer):

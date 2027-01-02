@@ -8,6 +8,9 @@ updates:
     groups:
       python:
         patterns: ['*']
+    ignore:
+      - dependency-name: django-prometheus
+        versions: ["2.5.0"]
 
   - package-ecosystem: npm
     directory: /app/frontend
@@ -16,6 +19,15 @@ updates:
       day: monday
     groups:
       frontend:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directories: [/app/backend, /app/frontend, /app/mailer]
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      docker:
         patterns: ['*']
 
   - package-ecosystem: github-actions
