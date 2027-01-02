@@ -16,7 +16,7 @@ venv/
 .DS_Store
 
 # frontend
-app/frontend/node_modules
+node_modules
 app/frontend/.pnp
 app/frontend/.pnp.js
 
