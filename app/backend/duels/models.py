@@ -25,6 +25,7 @@ class Duel(models.Model):
     current_round = models.PositiveSmallIntegerField(default=1)
     challenger_score = models.PositiveSmallIntegerField(default=0)
     opponent_score = models.PositiveSmallIntegerField(default=0)
+    stake = models.PositiveSmallIntegerField(default=10)
     winner = models.ForeignKey(
         Member,
         on_delete=models.SET_NULL,
@@ -33,6 +34,7 @@ class Duel(models.Model):
         related_name="duels_won",
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

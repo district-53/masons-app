@@ -8,6 +8,9 @@ const REASONS = {
     invest: 'Paid for an expedition',
     refund: 'Returned coins',
     reward: 'Expedition reward',
+    duel_stake: 'Duel stake',
+    duel_refund: 'Duel refund',
+    duel_win: 'Duel win',
 };
 
 function Balance() {
