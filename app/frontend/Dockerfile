@@ -8,7 +8,7 @@ COPY . .
 ENV VITE_API_BASE_URL=/api
 RUN npm run build
 
-FROM nginx/nginx-unprivileged:stable-alpine
+FROM nginx/nginx-unprivileged:1.30.9-alpine
 
 USER root
 RUN apk upgrade --no-cache
