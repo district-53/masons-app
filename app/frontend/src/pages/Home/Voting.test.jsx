@@ -15,7 +15,7 @@ function renderVoting(currentUser = { id: 1, username: 'owl', rank: 'silver' }) 
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
 });
 
 test('shows empty state and start button for non-gold user when no active voting', async () => {
@@ -24,7 +24,7 @@ test('shows empty state and start button for non-gold user when no active voting
   renderVoting({ id: 1, username: 'owl', rank: 'bronze' });
 
   expect(await screen.findByText('No active rank voting right now.')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Start promotion voting' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Apply for promotion' })).toBeInTheDocument();
 });
 
 test('hides start button for gold user when no active voting', async () => {
@@ -33,7 +33,7 @@ test('hides start button for gold user when no active voting', async () => {
   renderVoting({ id: 1, username: 'owl', rank: 'gold' });
 
   expect(await screen.findByText('No active rank voting right now.')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Start promotion voting' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Apply for promotion' })).not.toBeInTheDocument();
 });
 
 test('starts a voting and reloads voting state', async () => {
@@ -56,7 +56,7 @@ test('starts a voting and reloads voting state', async () => {
 
   renderVoting({ id: 1, username: 'owl', rank: 'bronze' });
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Start promotion voting' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Apply for promotion' }));
 
   await waitFor(() => {
     expect(createVoting).toHaveBeenCalledTimes(1);

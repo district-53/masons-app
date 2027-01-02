@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import Home from './Home';
-import { getMembers, getTradeRequests } from '../../service/api.js';
+import { getMembers, getTradeRequests, getVoting } from '../../service/api.js';
 
 vi.mock('../../service/api.js');
 
@@ -22,6 +22,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   getTradeRequests.mockResolvedValue([]);
   getMembers.mockResolvedValue([]);
+  getVoting.mockRejectedValue({ status: 404 });
 });
 
 test('renders member search and trade requests sections', async () => {
