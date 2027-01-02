@@ -79,6 +79,8 @@ function CustomPinMarker({ position, onCreateExpedition, onCreateFinding, onRemo
 }
 
 function MapPage() {
+    document.title = 'Map | Masons App';
+
     const [params, setParams] = useSearchParams();
 
     const { currentUser } = useOutletContext() || {};

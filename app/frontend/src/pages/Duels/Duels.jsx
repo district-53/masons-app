@@ -18,6 +18,8 @@ const REQUIRED_CARDS = 5;
 const DUEL_STAKE = 10;
 
 function Duels() {
+    document.title = "Duels | Masons App";
+
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const { currentUser } = useOutletContext() || {};
