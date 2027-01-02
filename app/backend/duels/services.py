@@ -1,14 +1,18 @@
 from django.db import transaction
 from django.utils import timezone
+from datetime import timedelta
 from rest_framework.exceptions import ValidationError
 
 from cards.models import Card, CollectionItem
-from members.models import Member
+from members.balance import change_balance, get_balance
+from members.models import Member, BalanceReason
 
 from .models import Duel, DuelCard, DuelRound, DuelStatus
 
 DUEL_ROUNDS = 5
 MIN_COLLECTION_CARDS = 5
+DUEL_STAKE = 10
+DUEL_TIMEOUT = timedelta(days=3)
 
 
 def card_power(card: Card) -> int:
@@ -44,6 +48,18 @@ def _validate_deck_selection(member: Member, card_ids: list[int], total_rounds: 
 
     return list(Card.objects.filter(id__in=card_ids))
 
+def cancel_expired_duels():
+    deadline = timezone.now() - DUEL_TIMEOUT
+    expired_duels = Duel.objects.filter(
+        status=DuelStatus.ACTIVE,
+        started_at__lt=deadline,
+    )
+    for duel in expired_duels:
+        duel.status = DuelStatus.CANCELLED
+        duel.finished_at = timezone.now()
+        duel.save(update_fields=["status", "finished_at"])
+        change_balance(duel.challenger, duel.stake, BalanceReason.DUEL_REFUND)
+        change_balance(duel.opponent, duel.stake, BalanceReason.DUEL_REFUND)
 
 @transaction.atomic
 def create_duel(challenger: Member, opponent: Member, card_ids: list[int], total_rounds: int = DUEL_ROUNDS) -> Duel:
@@ -58,16 +74,21 @@ def create_duel(challenger: Member, opponent: Member, card_ids: list[int], total
 
     cards = _validate_deck_selection(challenger, card_ids, total_rounds)
 
+    if get_balance(challenger) < DUEL_STAKE:
+        raise ValidationError({"detail": f"You need at least {DUEL_STAKE} coins to start a duel."})
+
     duel = Duel.objects.create(
         challenger=challenger,
         opponent=opponent,
         status=DuelStatus.PENDING,
         total_rounds=total_rounds,
         current_round=1,
+        stake=DUEL_STAKE,
     )
     DuelCard.objects.bulk_create(
         [DuelCard(duel=duel, member=challenger, card=card) for card in cards]
     )
+    change_balance(challenger, -DUEL_STAKE, BalanceReason.DUEL_STAKE)
     return duel
 
 
@@ -81,12 +102,17 @@ def accept_duel(duel: Duel, opponent: Member, card_ids: list[int]) -> Duel:
 
     cards = _validate_deck_selection(opponent, card_ids, duel.total_rounds)
 
+    if get_balance(opponent) < duel.stake:
+        raise ValidationError({"detail": f"You need at least {duel.stake} coins to accept this duel."})
+
     DuelCard.objects.bulk_create(
         [DuelCard(duel=duel, member=opponent, card=card) for card in cards]
     )
+    change_balance(opponent, -duel.stake, BalanceReason.DUEL_STAKE)
     duel.status = DuelStatus.ACTIVE
     duel.current_round = 1
-    duel.save(update_fields=["status", "current_round"])
+    duel.started_at = timezone.now()
+    duel.save(update_fields=["status", "current_round", "started_at"])
     return duel
 
 
@@ -101,6 +127,7 @@ def decline_duel(duel: Duel, member: Member) -> Duel:
     duel.status = DuelStatus.CANCELLED
     duel.finished_at = timezone.now()
     duel.save(update_fields=["status", "finished_at"])
+    change_balance(duel.challenger, duel.stake, BalanceReason.DUEL_REFUND)
     return duel
 
 
@@ -127,10 +154,14 @@ def _resolve_round(duel: Duel, duel_round: DuelRound) -> None:
         duel.finished_at = timezone.now()
         if duel.challenger_score > duel.opponent_score:
             duel.winner = duel.challenger
+            change_balance(duel.challenger, duel.stake * 2, BalanceReason.DUEL_WIN)
         elif duel.opponent_score > duel.challenger_score:
             duel.winner = duel.opponent
+            change_balance(duel.opponent, duel.stake * 2, BalanceReason.DUEL_WIN)
         else:
             duel.winner = None
+            change_balance(duel.challenger, duel.stake, BalanceReason.DUEL_REFUND)
+            change_balance(duel.opponent, duel.stake, BalanceReason.DUEL_REFUND)
         duel.save(
             update_fields=[
                 "challenger_score",

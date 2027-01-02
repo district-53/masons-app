@@ -1,10 +1,13 @@
+from datetime import timedelta
+
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from cards.models import Card, CollectionItem
-from duels.models import DuelStatus
-from members.models import Member
-
+from duels.models import DuelStatus, Duel
+from members.models import Member, BalanceChange, BalanceReason
+from members.balance import change_balance, get_balance
 
 class DuelApiTests(TestCase):
     def setUp(self):
@@ -12,6 +15,8 @@ class DuelApiTests(TestCase):
         self.p1 = Member.objects.create_user(email="p1@test.com", username="p1", password="Password123!")
         self.p2 = Member.objects.create_user(email="p2@test.com", username="p2", password="Password123!")
         self.p3 = Member.objects.create_user(email="p3@test.com", username="p3", password="Password123!")
+        change_balance(self.p1, 100, BalanceReason.START)
+        change_balance(self.p2, 100, BalanceReason.START)
 
         self.p1_cards = []
         self.p2_cards = []
@@ -58,6 +63,7 @@ class DuelApiTests(TestCase):
         self.assertEqual(create_resp.status_code, 201)
         duel_id = create_resp.data["id"]
         self.assertEqual(create_resp.data["status"], DuelStatus.PENDING)
+        self.assertEqual(get_balance(self.p1), 90)
 
         # 2. Opponent accepts duel
         self.client.force_authenticate(user=self.p2)
@@ -68,6 +74,7 @@ class DuelApiTests(TestCase):
         )
         self.assertEqual(accept_resp.status_code, 200)
         self.assertEqual(accept_resp.data["status"], DuelStatus.ACTIVE)
+        self.assertEqual(get_balance(self.p2), 90)
 
         # 3. Play 5 rounds; verify hidden card before both play
         for r in range(5):
@@ -99,3 +106,110 @@ class DuelApiTests(TestCase):
         self.assertEqual(final_resp.data["winner"], self.p1.id)
         self.assertEqual(final_resp.data["challenger_score"], 5)
         self.assertEqual(final_resp.data["opponent_score"], 0)
+        self.assertEqual(get_balance(self.p1), 110)
+        self.assertEqual(get_balance(self.p2), 90)
+
+    def test_cannot_create_or_accept_duel_without_coins(self):
+        change_balance(self.p1, -95, BalanceReason.INVEST)
+        self.client.force_authenticate(user=self.p1)
+        resp = self.client.post(
+            "/api/duels/",
+            {"opponent_id": self.p2.id, "card_ids": [c.id for c in self.p1_cards]},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 400)
+
+        change_balance(self.p1, 95, BalanceReason.REFUND)
+        create_resp = self.client.post(
+            "/api/duels/",
+            {"opponent_id": self.p2.id, "card_ids": [c.id for c in self.p1_cards]},
+            format="json",
+        )
+        self.assertEqual(create_resp.status_code, 201)
+        duel_id = create_resp.data["id"]
+
+        change_balance(self.p2, -95, BalanceReason.INVEST)
+        self.client.force_authenticate(user=self.p2)
+        accept_resp = self.client.post(
+            f"/api/duels/{duel_id}/accept/",
+            {"card_ids": [c.id for c in self.p2_cards]},
+            format="json",
+        )
+        self.assertEqual(accept_resp.status_code, 400)
+        self.assertEqual(get_balance(self.p1), 90)
+        self.assertEqual(get_balance(self.p2), 5)
+
+    def test_decline_duel_refunds_challenger(self):
+        self.client.force_authenticate(user=self.p1)
+        create_resp = self.client.post(
+            "/api/duels/",
+            {"opponent_id": self.p2.id, "card_ids": [c.id for c in self.p1_cards]},
+            format="json",
+        )
+        self.assertEqual(create_resp.status_code, 201)
+        duel_id = create_resp.data["id"]
+        self.assertEqual(get_balance(self.p1), 90)
+
+        self.client.force_authenticate(user=self.p2)
+        decline_resp = self.client.post(f"/api/duels/{duel_id}/decline/", format="json")
+        self.assertEqual(decline_resp.status_code, 200)
+        self.assertEqual(decline_resp.data["status"], DuelStatus.CANCELLED)
+        self.assertEqual(get_balance(self.p1), 100)
+        self.assertEqual(get_balance(self.p2), 100)
+        self.assertTrue(
+            BalanceChange.objects.filter(
+                member=self.p1,
+                amount=10,
+                reason=BalanceReason.DUEL_REFUND,
+            ).exists()
+        )
+
+    def test_expired_duel_cancels_and_refunds_both(self):
+        self.client.force_authenticate(user=self.p1)
+        create_resp = self.client.post(
+            "/api/duels/",
+            {"opponent_id": self.p2.id, "card_ids": [c.id for c in self.p1_cards]},
+            format="json",
+        )
+        duel_id = create_resp.data["id"]
+
+        self.client.force_authenticate(user=self.p2)
+        self.client.post(
+            f"/api/duels/{duel_id}/accept/",
+            {"card_ids": [c.id for c in self.p2_cards]},
+            format="json",
+        )
+        self.assertEqual(get_balance(self.p1), 90)
+        self.assertEqual(get_balance(self.p2), 90)
+
+        Duel.objects.filter(pk=duel_id).update(
+            started_at=timezone.now() - timedelta(days=3, minutes=1)
+        )
+        detail_resp = self.client.get(f"/api/duels/{duel_id}/")
+        self.assertEqual(detail_resp.data["status"], DuelStatus.CANCELLED)
+        self.assertEqual(get_balance(self.p1), 100)
+        self.assertEqual(get_balance(self.p2), 100)
+
+    def test_active_duel_not_expired_before_timeout(self):
+        self.client.force_authenticate(user=self.p1)
+        create_resp = self.client.post(
+            "/api/duels/",
+            {"opponent_id": self.p2.id, "card_ids": [c.id for c in self.p1_cards]},
+            format="json",
+        )
+        duel_id = create_resp.data["id"]
+
+        self.client.force_authenticate(user=self.p2)
+        self.client.post(
+            f"/api/duels/{duel_id}/accept/",
+            {"card_ids": [c.id for c in self.p2_cards]},
+            format="json",
+        )
+
+        Duel.objects.filter(pk=duel_id).update(
+            started_at=timezone.now() - timedelta(days=2, hours=23)
+        )
+        detail_resp = self.client.get(f"/api/duels/{duel_id}/")
+        self.assertEqual(detail_resp.data["status"], DuelStatus.ACTIVE)
+        self.assertEqual(get_balance(self.p1), 90)
+        self.assertEqual(get_balance(self.p2), 90)

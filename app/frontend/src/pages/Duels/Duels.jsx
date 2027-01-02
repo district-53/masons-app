@@ -15,6 +15,7 @@ import './Duels.css';
 import {Card} from "../../components/ui/index.js";
 
 const REQUIRED_CARDS = 5;
+const DUEL_STAKE = 10;
 
 function Duels() {
     const navigate = useNavigate();
@@ -175,19 +176,20 @@ function Duels() {
     return (
         <div className="duels-page">
             {!hasEnoughCards && (
-                <Alert variant="warning">
-                    You need at least {REQUIRED_CARDS} cards in your collection to start or accept a duel.
-                </Alert>
+                <Alert
+                    type="warning"
+                    msg={`You need at least ${REQUIRED_CARDS} cards in your collection to start or accept a duel.`}
+                />
             )}
 
-            {error && <Alert variant="danger">{error}</Alert>}
+            {error && !modalMode && <Alert type="warning" msg={error} />}
 
             <Card title={'Duels'}>
                 <div className="duels-page__header">
                     <div>
                         <h1>Card Duels</h1>
                         <p className="duels-page__subtitle">
-                            Pick {REQUIRED_CARDS} cards from your collection and battle another member in {REQUIRED_CARDS} rounds. Visit a member&apos;s profile to challenge them!
+                            Pick {REQUIRED_CARDS} cards from your collection and battle another member in {REQUIRED_CARDS} rounds for {DUEL_STAKE * 2} coins (stake: {DUEL_STAKE} coins each). Visit a member&apos;s profile to challenge them!
                         </p>
                     </div>
                 </div>
@@ -224,7 +226,7 @@ function Duels() {
                                 <div key={d.id} className="duel-row">
                                     <div>
                                         <strong>{d.challenger_name}</strong> challenged you!
-                                        <div className="duel-row__meta">{d.total_rounds} rounds</div>
+                                        <div className="duel-row__meta">{d.total_rounds} rounds | Stake: {d.stake} coins</div>
                                     </div>
                                     <div className="duel-row__actions">
                                         <Button
@@ -335,6 +337,11 @@ function Duels() {
                             : `Accept Challenge from ${acceptingDuel?.challenger_name}`
                     }
                 >
+                    <p className="duel-picker__stake">
+                        Stake: <strong>{DUEL_STAKE} coins</strong> each (winner takes <strong>{DUEL_STAKE * 2} coins</strong>).
+                    </p>
+
+                    {error && <Alert type="warning" msg={error} />}
 
                     <div className="duel-picker__count">
                         Selected: <strong>{selectedCardIds.length} / {REQUIRED_CARDS}</strong> cards

@@ -69,6 +69,9 @@ class BalanceReason(models.TextChoices):
     INVEST = "invest"
     REFUND = "refund"
     REWARD = "reward"
+    DUEL_STAKE = "duel_stake"
+    DUEL_REFUND = "duel_refund"
+    DUEL_WIN = "duel_win"
 
 
 class BalanceChange(models.Model):

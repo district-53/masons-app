@@ -74,6 +74,7 @@ class DuelSummarySerializer(serializers.ModelSerializer):
             "opponent",
             "opponent_name",
             "status",
+            "stake",
             "total_rounds",
             "current_round",
             "challenger_score",
@@ -81,6 +82,7 @@ class DuelSummarySerializer(serializers.ModelSerializer):
             "winner",
             "winner_name",
             "created_at",
+            "started_at",
             "finished_at",
         ]
 

@@ -9,13 +9,14 @@ from members.models import Member
 
 from .models import Duel
 from .serializers import DuelDetailSerializer, DuelSummarySerializer
-from .services import accept_duel, create_duel, decline_duel, play_round_card
+from .services import accept_duel, create_duel, decline_duel, play_round_card, cancel_expired_duels
 
 
 class DuelListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        cancel_expired_duels()
         duels = (
             Duel.objects.filter(Q(challenger=request.user) | Q(opponent=request.user))
             .select_related("challenger", "opponent", "winner")
@@ -48,6 +49,7 @@ class DuelDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, duel_id):
+        cancel_expired_duels()
         duel = get_object_or_404(
             Duel.objects.select_related("challenger", "opponent", "winner").prefetch_related(
                 "rounds", "rounds__challenger_card", "rounds__opponent_card", "rounds__winner"
@@ -89,6 +91,7 @@ class DuelPlayCardView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, duel_id):
+        cancel_expired_duels()
         duel = get_object_or_404(Duel, pk=duel_id)
         card_id = request.data.get("card_id")
         if not card_id:
