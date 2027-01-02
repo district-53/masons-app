@@ -213,3 +213,64 @@ class DuelApiTests(TestCase):
         self.assertEqual(detail_resp.data["status"], DuelStatus.ACTIVE)
         self.assertEqual(get_balance(self.p1), 90)
         self.assertEqual(get_balance(self.p2), 90)
+
+    def test_duel_draw_refunds_both_players(self):
+        draw_cards = []
+        for i in range(5):
+            c = Card.objects.create(
+                name=f"Draw Card {i}",
+                description="Equal card",
+                rarity="common",
+                type="creature",
+                attack=5,
+                health=5,
+            )
+            CollectionItem.objects.create(member=self.p1, card=c)
+            CollectionItem.objects.create(member=self.p2, card=c)
+            draw_cards.append(c)
+
+        card_ids = [c.id for c in draw_cards]
+        self.client.force_authenticate(user=self.p1)
+        create_response = self.client.post(
+            "/api/duels/",
+            {"opponent_id": self.p2.id, "card_ids": card_ids},
+            format="json",
+        )
+        duel_id = create_response.data["id"]
+
+        self.client.force_authenticate(user=self.p2)
+        self.client.post(
+            f"/api/duels/{duel_id}/accept/",
+            {"card_ids": card_ids},
+            format="json",
+        )
+
+        for card_id in card_ids:
+            self.client.force_authenticate(user=self.p1)
+            self.client.post(
+                f"/api/duels/{duel_id}/play/",
+                {"card_id": card_id},
+                format="json",
+            )
+            self.client.force_authenticate(user=self.p2)
+            self.client.post(
+                f"/api/duels/{duel_id}/play/",
+                {"card_id": card_id},
+                format="json",
+            )
+
+        res = self.client.get(f"/api/duels/{duel_id}/")
+        self.assertEqual(res.data["status"], DuelStatus.FINISHED)
+        self.assertIsNone(res.data["winner"])
+        self.assertEqual(get_balance(self.p1), 100)
+        self.assertEqual(get_balance(self.p2), 100)
+
+    def test_cannot_start_duel_with_card_not_owned(self):
+        self.client.force_authenticate(user=self.p1)
+        bad_cards = [c.id for c in self.p1_cards[:4]] + [self.p2_cards[0].id]
+        res = self.client.post(
+            "/api/duels/",
+            {"opponent_id": self.p2.id, "card_ids": bad_cards},
+            format="json",
+        )
+        self.assertEqual(res.status_code, 400)
