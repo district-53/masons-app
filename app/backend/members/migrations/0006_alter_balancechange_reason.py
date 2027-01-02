@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('members', '0004_expedition_rewards'),
+        ('members', '0005_member_rank'),
     ]
 
     operations = [
