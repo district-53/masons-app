@@ -18,7 +18,7 @@ x-backend: &backend
 
 services:
   lb:
-    image: nginx/nginx-unprivileged:stable-alpine
+    image: nginx/nginx-unprivileged:1.30.9-alpine
     volumes:
       - ./lb/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
@@ -65,7 +65,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: postgres:18
+    image: postgres:18.7
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -91,7 +91,7 @@ services:
     restart: unless-stopped
 
   mailpit:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.35.1
     ports:
       - "127.0.0.1:8025:8025"
     restart: unless-stopped
