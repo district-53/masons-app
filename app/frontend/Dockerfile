@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 COPY package*.json ./
@@ -8,7 +8,7 @@ COPY . .
 ENV VITE_API_BASE_URL=/api
 RUN npm run build
 
-FROM nginx/nginx-unprivileged:1.30.9-alpine
+FROM nginx/nginx-unprivileged:1.31.11-alpine
 
 USER root
 RUN apk upgrade --no-cache
