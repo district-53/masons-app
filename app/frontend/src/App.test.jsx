@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import App from './App';
-import { getMe, getTradeRequests } from './service/api.js';
+import { getMe, getTradeRequests, getVoting } from './service/api.js';
 
 vi.mock('./service/api.js');
 
@@ -9,6 +9,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   window.history.pushState({}, '', '/');
   getTradeRequests.mockResolvedValue([]);
+  getVoting.mockRejectedValue({ status: 404 });
 });
 
 test('renders navbar with Home and Profile links when authenticated', async () => {

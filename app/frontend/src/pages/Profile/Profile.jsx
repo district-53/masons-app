@@ -74,6 +74,8 @@ function LeaveBrotherhood({ isOpen, onClose }) {
 }
 
 function Profile() {
+    document.title = 'Profile | Masons App';
+
     const { currentUser: me } = useOutletContext() || {};
     const navigate = useNavigate();
 

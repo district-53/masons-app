@@ -13,6 +13,7 @@ import { Button, Input } from "../../components/ui/index.js";
 import { joinExpedition, leaveExpedition, pickCard, getMe, cancelExpedition, deleteExpedition, commentOnExpedition } from "../../service/api.js";
 
 function Expedition() {
+    document.title = "Expedition | Masons App";
     const { id } = useParams();
     const navigate = useNavigate();
     const [expedition, setExpedition] = useState(null);

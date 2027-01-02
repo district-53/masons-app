@@ -357,6 +357,45 @@ function wipeSite(password) {
     });
 }
 
+// Votings
+
+function getVoting() {
+    return fetchFromApi(API_BASE_URL, 'votings/', {
+        credentials: 'include',
+    });
+}
+
+function createVoting() {
+    return fetchFromApi(API_BASE_URL, 'votings/create/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+    });
+}
+
+function voteNo() {
+    return fetchFromApi(API_BASE_URL, 'votings/no/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+    });
+}
+
+function voteYes() {
+    return fetchFromApi(API_BASE_URL, 'votings/yes/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+    });
+}
+
+
 export {
     login, logout, editProfile, wipeSite,
 
@@ -373,6 +412,8 @@ export {
     getTradeRequests,
 
     listDuels, getDuel, createDuel, acceptDuel, declineDuel, playDuelCard,
+
+    getVoting, createVoting, voteNo, voteYes,
 
     createInvite, checkInvite, register
 };

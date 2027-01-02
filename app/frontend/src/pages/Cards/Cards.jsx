@@ -9,6 +9,8 @@ import { Alert, Button } from '../../components/ui/index.js';
 const FILTERS = ['all', 'common', 'rare', 'epic', 'legendary'];
 
 function Cards() {
+    document.title = "Cards | Masons App";
+
     const [cards, setCards] = useState([]);
     const [filter, setFilter] = useState('all');
 

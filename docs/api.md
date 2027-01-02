@@ -366,6 +366,54 @@ Body: `{"card_id": 1}`
 403: not logged in or missing CSRF token
 404: duel not found
 
+## Votings
+
+Rank promotion voting. Only one voting can be `active` at a time. A voting lasts 48 hours and closes early once the required number of `yes` votes is reached (or immediately if there are no eligible voters of the required rank yet).
+
+Eligibility and thresholds:
+- `bronze` -> `silver`: 75% (`ceil`) of members with rank `silver` or `gold`.
+- `silver` -> `gold`: 90% (`ceil`) of members with rank `gold`.
+
+GET /api/votings/
+Requires login. Returns the currently active voting (after finalizing it if expired or if the threshold was met).
+200:
+```json
+{
+  "id": 1,
+  "member": 2,
+  "member_username": "string",
+  "target_rank": "silver",
+  "status": "active",
+  "total_members": 4,
+  "required_votes": 3,
+  "vote_yes": 2,
+  "vote_no": 0,
+  "voted": false,
+  "created_at": "ISO-8601",
+  "expires_at": "ISO-8601"
+}
+```
+status: `active`, `passed`, `expired`
+403: not logged in
+404: no active voting
+
+POST /api/votings/create/
+Requires login and X-CSRFToken. Only the candidate (logged-in member) can start their own promotion voting. Automatically records the candidate's vote as `yes` and sets `expires_at` to 48 hours from creation. If no eligible voters exist yet, the voting immediately becomes `passed` and the candidate is promoted.
+Body: empty
+201: `{"message": "Voting created successfully.", "voting_id": 1, "status": "active"}`
+400: `{"error": "Already at maximum rank."}`
+403: not logged in or missing CSRF token
+409: `{"error": "An active voting already exists."}`
+
+POST /api/votings/yes/
+POST /api/votings/no/
+Requires login and X-CSRFToken. Records a single irreversible vote (`yes` or `no`) from an eligible member. After recording, checks whether the voting has passed or expired and updates its status (and promotes the candidate on `passed`).
+Body: empty
+200: `{"message": "Vote recorded successfully.", "status": "active"}`
+403: not logged in, missing CSRF token, or `{"error": "Your rank is not eligible to vote in this voting."}`
+404: no active voting
+409: `{"error": "You have already voted."}` or `{"error": "Voting is no longer active (status: <status>)."}`
+
 ## Emails / Notifications
 
 Templates currently in the backend:
